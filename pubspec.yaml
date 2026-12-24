@@ -1,0 +1,45 @@
+name: project1
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.3.0
+  flutter_screenutil: ^5.9.3
+  http: ^1.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/png/
+    - assets/images/svg/
+    - assets/icons/
+
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/poppins_font/Poppins-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/poppins_font/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/poppins_font/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/poppins_font/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/poppins_font/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/poppins_font/Poppins-Bold.ttf
+          weight: 700
