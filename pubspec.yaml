@@ -28,18 +28,4 @@ flutter:
     - assets/icons/
 
 
-  fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/poppins_font/Poppins-Thin.ttf
-          weight: 100
-        - asset: assets/fonts/poppins_font/Poppins-Light.ttf
-          weight: 300
-        - asset: assets/fonts/poppins_font/Poppins-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/poppins_font/Poppins-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/poppins_font/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/poppins_font/Poppins-Bold.ttf
-          weight: 700
+
