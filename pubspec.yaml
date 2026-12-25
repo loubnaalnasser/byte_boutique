@@ -13,6 +13,7 @@ dependencies:
   flutter_svg: ^2.3.0
   flutter_screenutil: ^5.9.3
   http: ^1.7.0
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:
@@ -27,5 +28,51 @@ flutter:
     - assets/images/svg/
     - assets/icons/
 
+
+  fonts:
+    - family: Raleway
+      fonts:
+        - asset: assets/fonts/Raleway/Raleway-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/Raleway/Raleway-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Raleway/Raleway-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Raleway/Raleway-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Raleway/Raleway-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Raleway/Raleway-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Raleway/Raleway-Black.ttf
+          weight: 900
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/poppins/Poppins-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/Poppins/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins/Poppins-Bold.ttf
+          weight: 700
+    - family: Futura
+      fonts:
+        - asset: assets/fonts/Futura/Futura Light font.ttf
+          weight: 300
+        - asset: assets/fonts/Futura/Futura Book font.ttf
+          weight: 400
+        - asset: assets/fonts/Futura/futura medium bt.ttf
+          weight: 500
+        - asset: assets/fonts/Futura/Futura Bold font.ttf
+          weight: 700
+        - asset: assets/fonts/Futura/Futura Heavy font.ttf
+          weight: 800
+        - asset: assets/fonts/Futura/Futura Extra Black font.ttf
+          weight: 900
 
 
