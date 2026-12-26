@@ -5,8 +5,7 @@ import 'app_color.dart';
 import 'app_font.dart';
 
 class TextStyles {
-  //  Raleway  الافتراضي
-
+  // Raleway الخط الافتراضي
   static TextStyle get rMedium13 =>
       style(AppColor.grey900, 13, FontWeight.w500);
   static TextStyle get rMedium14 =>
@@ -40,10 +39,14 @@ class TextStyles {
     double size,
     FontWeight weight, [
     String font = AppFont.raleway,
+    double? letterSpacing,
+    double? height,
   ]) => TextStyle(
     color: color,
     fontSize: size.sp,
     fontWeight: weight,
     fontFamily: font,
+    letterSpacing: letterSpacing,
+    height: height, // line-height: height: 20 / 14,  ارتفاع السطر ÷ حجم الخط
   );
 }
