@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'features/home/presentation/home/view/home_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -15,7 +16,7 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       builder: (context, child) => const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: Scaffold(),
+        home: const HomePage(),
       ),
     );
   }
