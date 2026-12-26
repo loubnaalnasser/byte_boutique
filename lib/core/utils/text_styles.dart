@@ -1,102 +1,49 @@
 import 'package:flutter/material.dart';
-import 'package:project1/core/utils/app_font.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'app_color.dart';
+import 'app_font.dart';
 
 class TextStyles {
-  static const TextStyle rMedium13 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 13,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF2B2B2B),
-  );
+  //  Raleway  الافتراضي
 
-  static const TextStyle rMedium14 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF2B2B2B),
-  );
+  static TextStyle get rMedium13 =>
+      style(AppColor.grey900, 13, FontWeight.w500);
+  static TextStyle get rMedium14 =>
+      style(AppColor.grey900, 14, FontWeight.w500);
+  static TextStyle get rMedium16 =>
+      style(AppColor.grey900, 16, FontWeight.w500);
+  static TextStyle get rSemiBold14 =>
+      style(AppColor.white, 14, FontWeight.w600);
+  static TextStyle get rSemiBold16 =>
+      style(AppColor.grey900, 16, FontWeight.w600);
+  static TextStyle get rSemiBold18 =>
+      style(AppColor.grey900, 18, FontWeight.w600);
+  static TextStyle get rSemiBold20 =>
+      style(AppColor.grey900, 20, FontWeight.w600);
+  static TextStyle get rBold32 => style(AppColor.grey900, 32, FontWeight.w700);
+  static TextStyle get rBold34 => style(AppColor.grey100, 34, FontWeight.w700);
 
-  static const TextStyle rMedium16 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF2B2B2B),
-  );
+  static TextStyle get pRegular12 =>
+      style(AppColor.grey900, 12, FontWeight.w400, AppFont.poppins);
+  static TextStyle get pRegular16 =>
+      style(AppColor.grey600, 16, FontWeight.w400, AppFont.poppins);
+  static TextStyle get pMedium12 =>
+      style(AppColor.primary, 12, FontWeight.w500, AppFont.poppins);
+  static TextStyle get pMedium14 =>
+      style(AppColor.grey900, 14, FontWeight.w500, AppFont.poppins);
+  static TextStyle get pMedium16 =>
+      style(AppColor.grey900, 16, FontWeight.w500, AppFont.poppins);
 
-  static const TextStyle rSemiBold14 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    color: Color(0xFFFFFFFF),
-  );
-
-  static const TextStyle rSemiBold16 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    color: Color(0xFF2B2B2B),
-  );
-
-  // ألوان تانية: 0xFF1A2530
-  static const TextStyle rSemiBold18 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    color: Color(0xFF2B2B2B),
-  );
-
-  static const TextStyle rSemiBold20 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: Color(0xFF2B2B2B),
-  );
-
-  static const TextStyle rBold32 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 32,
-    fontWeight: FontWeight.w700,
-    color: Color(0xFF2B2B2B),
-  );
-
-  static const TextStyle rBold34 = TextStyle(
-    fontFamily: AppFont.raleway,
-    fontSize: 34,
-    fontWeight: FontWeight.w700,
-    color: Color(0xFFECECEC),
-  );
-  static const TextStyle pRegular12 = TextStyle(
-    fontFamily: AppFont.poppins,
-    fontSize: 12,
-    fontWeight: FontWeight.w400,
-    color: Color(0xFF2B2B2B),
-  );
-
-  static const TextStyle pRegular16 = TextStyle(
-    fontFamily: AppFont.poppins,
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-    color: Color(0xFF707B81),
-  );
-
-  static const TextStyle pMedium12 = TextStyle(
-    fontFamily: AppFont.poppins,
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF34C759),
-  );
-
-  static const TextStyle pMedium14 = TextStyle(
-    fontFamily: AppFont.poppins,
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF2B2B2B),
-  );
-
-  static const TextStyle pMedium16 = TextStyle(
-    fontFamily: AppFont.poppins,
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
-    color: Color(0xFF2B2B2B),
+  static TextStyle style(
+    Color color,
+    double size,
+    FontWeight weight, [
+    String font = AppFont.raleway,
+  ]) => TextStyle(
+    color: color,
+    fontSize: size.sp,
+    fontWeight: weight,
+    fontFamily: font,
   );
 }
