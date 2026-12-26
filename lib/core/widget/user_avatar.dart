@@ -22,7 +22,7 @@ class UserAvatar extends StatelessWidget {
       child: SizedBox.square(
         dimension: diameter,
         child: Image.asset(
-          'assets/images/avatar.png',
+          'assets/images/png/avatar.png',
           fit: BoxFit.cover,
           errorBuilder: (_, __, ___) => const ColoredBox(
             color: AppColor.grey50,
