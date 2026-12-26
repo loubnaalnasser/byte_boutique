@@ -1,72 +1,125 @@
+// import 'package:flutter/material.dart';
+// import 'package:flutter_screenutil/flutter_screenutil.dart';
+//
+// import '../../../../core/utils/app_color.dart';
+// import '../../../../core/utils/app_font.dart';
+// import '../../../../core/utils/text_styles.dart';
+// import '../../data/onboarding_data.dart';
+//
+// class OnboardingPageWidget extends StatelessWidget {
+//   const OnboardingPageWidget(this.page, {super.key, required this.isFirst});
+//   final OnboardingPage page;
+//   final bool isFirst;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Center(
+//       child: SizedBox(
+//         width: 375.r,
+//         height: 812.r,
+//         child: Stack(
+//           children: [
+//             for (final d in page.doodles)
+//               Positioned(
+//                 left: d.left.r,
+//                 top: d.top.r,
+//                 child: Image.asset(
+//                   'assets/images/png/${d.name}.png',
+//                   width: d.width.r,
+//                 ),
+//               ),
+//             Positioned(
+//               top: 328.r,
+//               left: 16.r,
+//               right: 16.r,
+//               child: Text(
+//                 page.title,
+//                 textAlign: TextAlign.center,
+//                 style: TextStyles.style(
+//                   AppColor.grey100,
+//                   isFirst ? 30 : 34,
+//                   isFirst ? FontWeight.w900 : FontWeight.w700,
+//                   AppFont.raleway,
+//                   null,
+//                   1.3,
+//                 ),
+//               ),
+//             ),
+//             if (page.subtitle != null)
+//               Positioned(
+//                 top: 446.r,
+//                 left: 16.r,
+//                 right: 16.r,
+//                 child: Text(
+//                   page.subtitle!,
+//                   textAlign: TextAlign.center,
+//                   style: TextStyles.pRegular16.copyWith(
+//                     color: AppColor.grey200,
+//                     height: 1.5,
+//                   ),
+//                 ),
+//               ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-/// رسمة زخرفية ومكانها على الشاشة (القياسات من Figma: 375 × 812)
-class PageDecoration {
-  const PageDecoration(this.name, this.left, this.top, this.width);
+import '../../../../core/utils/app_color.dart';
+import '../../../../core/utils/app_font.dart';
+import '../../../../core/utils/text_styles.dart';
+import '../../data/onboarding_data.dart';
 
-  final String name; // اسم الصورة بمجلد assets/images
-  final double left; // البعد عن اليسار
-  final double top; // البعد عن فوق
-  final double width; // العرض
-}
-
-/// محتوى صفحة وحدة من الأونبوردنغ (منستعمله 3 مرات بدل تكرار الكود)
-class OnboardingData {
-  const OnboardingData({
-    required this.title,
-    required this.titleStyle,
-    required this.titleTop,
-    required this.decorations,
-    this.subtitle,
-  });
-
-  final String title; // العنوان الكبير
-  final TextStyle Function() titleStyle; // شكل خط العنوان
-  final double titleTop; // مكان العنوان من فوق
-  final String? subtitle; // النص الصغير (الصفحة الأولى ما فيها)
-  final List<PageDecoration> decorations; // رسومات الصفحة
-}
-
-/// بترسم صفحة وحدة حسب المعلومات اللي بتوصلها
-class OnboardingPage extends StatelessWidget {
-  const OnboardingPage({super.key, required this.data});
-
-  final OnboardingData data;
+class OnboardingPageWidget extends StatelessWidget {
+  const OnboardingPageWidget(this.page, {super.key, required this.isFirst});
+  final OnboardingPage page;
+  final bool isFirst;
 
   @override
   Widget build(BuildContext context) {
-    // Stack: منحط العناصر فوق بعض، وكل عنصر بمكانه بالضبط
     return Stack(
       children: [
-        // الرسومات
-        for (final item in data.decorations)
+        for (final d in page.doodles)
           Positioned(
-            left: item.left.w,
-            top: item.top.h,
-            child: Image.asset('assets/images/${item.name}.png', width: item.width.w),
+            // مركز الرسمة يتبع العرض، وحجمها متناسق
+            left: (d.left + d.width / 2).w - (d.width / 2).r,
+            top: d.top.h,
+            child: Image.asset(
+              'assets/images/png/${d.name}.png',
+              width: d.width.r,
+            ),
           ),
-        // العنوان
         Positioned(
-          top: data.titleTop.h,
-          left: 0,
-          right: 0,
-          child: Text(data.title, textAlign: TextAlign.center, style: data.titleStyle()),
+          top: 328.h,
+          left: 16.w,
+          right: 16.w,
+          child: Text(
+            page.title,
+            textAlign: TextAlign.center,
+            style: TextStyles.style(
+              AppColor.grey100,
+              isFirst ? 30 : 34,
+              isFirst ? FontWeight.w900 : FontWeight.w700,
+              AppFont.raleway,
+              null,
+              1.3,
+            ),
+          ),
         ),
-        // النص الصغير
-        if (data.subtitle != null)
+        if (page.subtitle != null)
           Positioned(
-            top: 448.h,
-            left: 0,
-            right: 0,
+            top: 446.h,
+            left: 16.w,
+            right: 16.w,
             child: Text(
-              data.subtitle!,
+              page.subtitle!,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 16.sp,
-                height: 1.5, // المسافة بين السطرين
-                color: const Color(0xFFD8D8D8),
+              style: TextStyles.pRegular16.copyWith(
+                color: AppColor.grey200,
+                height: 1.5,
               ),
             ),
           ),
