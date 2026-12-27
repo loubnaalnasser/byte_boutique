@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:project1/core/widget/bag_icon_botton.dart';
 import '../../../../../core/utils/app_color.dart';
 import '../../../../../core/utils/text_styles.dart';
 
@@ -72,43 +73,11 @@ class HomeHeader extends StatelessWidget {
                 ),
               ),
             ),
-            GestureDetector(
-              onTap: onCartTap,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 44.r,
-                    height: 44.r,
-                    decoration: const BoxDecoration(
-                      color: AppColor.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.shopping_bag_outlined,
-                      color: AppColor.grey900,
-                      size: 22.r,
-                    ),
-                  ),
-                  if (hasNotificationDot)
-                    Positioned(
-                      top: 2.h,
-                      right: 3.w,
-                      child: Container(
-                        width: 8.r,
-                        height: 8.r,
-                        decoration: const BoxDecoration(
-                          color: AppColor.red,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            BagIconBotton(onCartTap: onCartTap, hasNotificationDot: hasNotificationDot),
           ],
         ),
       ),
     );
   }
 }
+

@@ -157,13 +157,13 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNavigationBar(
+      /*bottomNavigationBar: CustomBottomNavigationBar(
         currentIndex: currentTabIndex,
         onTabChanged: (index) {
           setState(() => currentTabIndex = index);
         },
         onCartTap: () {},
-      ),
+      ),*/
     );
   }
 }
