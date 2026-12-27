@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:project1/core/widget/user_avatar.dart';
 
 import '../../../../core/services/storage_service.dart';
 import '../../../../core/utils/app_color.dart';
@@ -26,13 +27,7 @@ class SideMenuView extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20.w, 34.h, 20.w, 20.h),
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: EdgeInsets.only(left: 16.w),
-                child: Image.asset('assets/images/avatar.png', width: 96.r),
-              ),
-            ),
+            UserAvatar(),
             SizedBox(height: 14.h),
             Padding(
               padding: EdgeInsets.only(left: 15.w),
