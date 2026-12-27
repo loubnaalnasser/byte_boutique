@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/utils/app_color.dart';
-import '../../../../../core/utils/text_styles.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../core/utils/app_color.dart';
+import '../../../../core/utils/text_styles.dart';
 
 class HomeHeader extends StatelessWidget {
   final VoidCallback? onMenuTap;
@@ -26,32 +27,10 @@ class HomeHeader extends StatelessWidget {
             GestureDetector(
               onTap: onMenuTap,
               behavior: HitTestBehavior.opaque,
-              child: SizedBox(
-                width: 32.w,
-                height: 32.h,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 24.w,
-                      height: 2.2.h,
-                      decoration: BoxDecoration(
-                        color: AppColor.grey900,
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
-                    ),
-                    SizedBox(height: 5.h),
-                    Container(
-                      width: 14.w,
-                      height: 2.2.h,
-                      decoration: BoxDecoration(
-                        color: AppColor.blue,
-                        borderRadius: BorderRadius.circular(2.r),
-                      ),
-                    ),
-                  ],
-                ),
+              child: SvgPicture.asset(
+                'assets/icons/menu.svg',
+                width: 24.w,
+                height: 24.w,
               ),
             ),
             Expanded(
@@ -60,11 +39,11 @@ class HomeHeader extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(right: 4.w, bottom: 14.h),
-                      child: Icon(
-                        Icons.auto_awesome,
-                        size: 14.r,
-                        color: AppColor.grey900,
+                      padding: EdgeInsets.only(right: 6.w, bottom: 12.h),
+                      child: SvgPicture.asset(
+                        'assets/icons/sparkle.svg',
+                        width: 18.w,
+                        height: 18.w,
                       ),
                     ),
                     Text('Explore', style: TextStyles.rBold32),
@@ -80,14 +59,15 @@ class HomeHeader extends StatelessWidget {
                   Container(
                     width: 44.r,
                     height: 44.r,
+                    alignment: Alignment.center,
                     decoration: const BoxDecoration(
                       color: AppColor.white,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.shopping_bag_outlined,
-                      color: AppColor.grey900,
-                      size: 22.r,
+                    child: SvgPicture.asset(
+                      'assets/icons/bag.svg',
+                      width: 22.r,
+                      height: 22.r,
                     ),
                   ),
                   if (hasNotificationDot)
