@@ -1,13 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../features/auth/register/presentation/view/register_page.dart';
+import '../../features/auth/sign_in/presentation/view/sign_in_page.dart';
+import '../../features/home/presentation/home/view/home_page.dart';
 import '../../features/onboarding/presentation/view/onboarding_screen.dart';
+import '../../features/profile/presentation/view/profile_page.dart';
 import '../../features/side_menu/presentation/view/side_menu_view.dart';
 
 /// كل عضو يضيف شاشته هون
 Route<dynamic> appRoute(RouteSettings settings) => MaterialPageRoute(
   settings: settings,
-  builder: (_) => switch (settings.name) {
+  builder: (context) => switch (settings.name) {
     '/onboarding' => const OnboardingScreen(),
+    '/sign-in' => SignInPage(
+      onSignedIn: (_) =>
+          Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false),
+      onRegister: () => Navigator.pushNamed(context, '/register'),
+    ),
+    '/register' => const RegisterPage(),
+    '/home' => const HomePage(),
+    '/profile' => const ProfilePage(),
     '/menu' => const SideMenuView(),
     _ => Scaffold(
       appBar: AppBar(),

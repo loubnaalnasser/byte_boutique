@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../../core/utils/app_color.dart';
 import '../../../../../core/utils/text_styles.dart';
 import '../../../../../core/widget/custom_bottom_navigation_bar.dart';
@@ -157,9 +158,9 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      bottomNavigationBar: CustomBottomNavigationBar(
+      bottomNavigationBar: AppBottomNavBar(
         currentIndex: currentTabIndex,
-        onTabChanged: (index) {
+        onTap: (index) {
           setState(() => currentTabIndex = index);
         },
         onCartTap: () {},
