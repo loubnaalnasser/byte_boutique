@@ -1,4 +1,3 @@
-/// https://fakestoreapi.com/products
 class ProductModel {
   const ProductModel({
     required this.id,
