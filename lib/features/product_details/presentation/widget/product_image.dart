@@ -9,15 +9,12 @@ class ProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.network(
-      url,
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => Image.asset(
-        'assets/images/png/summer_tshirt.png',
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) =>
-            Icon(Icons.checkroom, size: 48.r, color: AppColor.grey500),
-      ),
-    );
+    Widget fallback(BuildContext _, Object __, StackTrace? ___) =>
+        Icon(Icons.checkroom, size: 48.r, color: AppColor.grey500);
+
+    if (url.startsWith('assets/')) {
+      return Image.asset(url, fit: BoxFit.contain, errorBuilder: fallback);
+    }
+    return Image.network(url, fit: BoxFit.contain, errorBuilder: fallback);
   }
 }

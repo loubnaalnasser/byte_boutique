@@ -26,7 +26,21 @@ class CartSummary extends StatelessWidget {
         children: [
           _row('Subtotal', subtotal),
           _row('Delivery', delivery),
-          Divider(color: AppColor.grey200, height: 24.h),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: Row(
+              children: List.generate(
+                28,
+                (_) => Expanded(
+                  child: Container(
+                    height: 2.h,
+                    margin: EdgeInsets.symmetric(horizontal: 2.5.w),
+                    color: AppColor.grey200,
+                  ),
+                ),
+              ),
+            ),
+          ),
           _row('Total Cost', subtotal + delivery, color: AppColor.primary),
           SizedBox(height: 16.h),
           AppButton(text: 'Checkout', onPressed: onCheckout),

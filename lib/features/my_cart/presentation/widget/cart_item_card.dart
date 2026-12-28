@@ -25,44 +25,29 @@ class CartItemCard extends StatefulWidget {
 
 class _CartItemCardState extends State<CartItemCard> {
   int side = 0; // 1 الكمية، -1 الحذف، 0 مسكر
-  double drag = 0;
 
-  void _onDragEnd(DragEndDetails _) {
-    if (drag.abs() < 30) return;
-    final direction = drag > 0 ? 1 : -1;
-    setState(() => side = (side + direction).clamp(-1, 1));
-  }
+  void _toggle(int target) =>
+      setState(() => side = side == target ? 0 : target);
 
   @override
   Widget build(BuildContext context) {
     final product = widget.item.product;
     return SizedBox(
       height: 104.h,
-      child: Stack(
+      child: Row(
         children: [
-          if (side == 1)
-            _panel(Alignment.centerLeft, AppColor.primary, [
-              _button(Icons.add, widget.onIncrease),
-              Text(
-                '${widget.item.quantity}',
-                style: TextStyles.rMedium14.copyWith(color: AppColor.white),
-              ),
-              _button(Icons.remove, widget.onDecrease),
-            ]),
-          if (side == -1)
-            _panel(Alignment.centerRight, AppColor.red, [
-              _button(Icons.delete_outline, widget.onRemove),
-            ]),
-          AnimatedPadding(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.only(
-              left: side == 1 ? 68.w : 0,
-              right: side == -1 ? 68.w : 0,
+          _panel(side == 1, AppColor.primary, EdgeInsets.only(right: 10.w), [
+            _button(Icons.add, widget.onIncrease),
+            Text(
+              '${widget.item.quantity}',
+              style: TextStyles.rMedium14.copyWith(color: AppColor.white),
             ),
+            _button(Icons.remove, widget.onDecrease),
+          ]),
+          Expanded(
             child: GestureDetector(
-              onHorizontalDragStart: (_) => drag = 0,
-              onHorizontalDragUpdate: (d) => drag += d.delta.dx,
-              onHorizontalDragEnd: _onDragEnd,
+              onDoubleTap: () => _toggle(-1),
+              onLongPress: () => _toggle(1),
               child: Container(
                 padding: EdgeInsets.all(9.r),
                 decoration: BoxDecoration(
@@ -96,6 +81,8 @@ class _CartItemCardState extends State<CartItemCard> {
                           SizedBox(height: 6.h),
                           Text(
                             '\$${product.price.toStringAsFixed(2)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyles.pMedium14,
                           ),
                         ],
@@ -106,24 +93,41 @@ class _CartItemCardState extends State<CartItemCard> {
               ),
             ),
           ),
+          _panel(side == -1, AppColor.red, EdgeInsets.only(left: 10.w), [
+            _button(Icons.delete_outline, widget.onRemove),
+          ]),
         ],
       ),
     );
   }
 
-  Widget _panel(Alignment alignment, Color color, List<Widget> children) {
-    return Align(
-      alignment: alignment,
-      child: Container(
-        width: 58.w,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(8.r),
-        ),
+  // FittedBox بيمنع الـ overflow أثناء الحركة وعلى الشاشات الصغيرة
+  Widget _panel(
+    bool isOpen,
+    Color color,
+    EdgeInsets gap,
+    List<Widget> children,
+  ) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      width: isOpen ? 58.w : 0,
+      height: double.infinity,
+      margin: isOpen ? gap : EdgeInsets.zero,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8.r),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: children,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final child in children)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 2.h),
+                child: child,
+              ),
+          ],
         ),
       ),
     );

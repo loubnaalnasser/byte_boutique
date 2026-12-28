@@ -7,8 +7,9 @@ import '../../../../core/widget/app_button.dart';
 import '../../../../core/widget/bag_icon_botton.dart';
 import '../../../../core/widget/custom_like.dart';
 import '../../../../core/widget/screen_header.dart';
+import '../../data/model/mock_details.dart';
 import '../../data/model/product.dart';
-import '../widget/product_image.dart';
+import '../widget/product_showcase.dart';
 import '../widget/thumbnail_list.dart';
 
 class ProductDetailsPage extends StatefulWidget {
@@ -26,15 +27,15 @@ class ProductDetailsPage extends StatefulWidget {
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
-  int selectedImage = 0;
+  int selectedImage = -1; // -1 = صورة المنتج الأساسية
   bool isExpanded = false;
   late bool isFavorite = widget.isFavorite;
 
   @override
   Widget build(BuildContext context) {
     final product = widget.product;
-    // الموديل فيه صورة وحدة، لما يرجّع الـ API عدة صور ضيفها هون
-    final images = [product.imageUrl];
+    // مؤقتاً، لما يرجّع الـ API عدة صور بتجي من هون
+    const images = kMockThumbnails;
 
     return Scaffold(
       backgroundColor: AppColor.grey50,
@@ -56,29 +57,28 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                     product.name,
                     style: TextStyles.rBold32.copyWith(fontSize: 26.sp),
                   )),
+                  if (product.category.isNotEmpty) ...[
+                    SizedBox(height: 8.h),
+                    _padded(Text(
+                      product.category,
+                      style: TextStyles.rMedium16
+                          .copyWith(color: AppColor.grey600),
+                    )),
+                  ],
                   SizedBox(height: 8.h),
-                  _padded(Text(
-                    product.category,
-                    style: TextStyles.rMedium16
-                        .copyWith(color: AppColor.grey600),
-                  )),
-                  SizedBox(height: 8.h),
-                  _padded(Text(
-                    '\$${product.price.toStringAsFixed(2)}',
-                    style: TextStyles.pMedium16.copyWith(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  )),
-                  SizedBox(
-                    height: 230.h,
-                    child: ProductImage(url: images[selectedImage]),
+                  ProductShowcase(
+                    price: product.price,
+                    imageUrl: selectedImage < 0
+                        ? product.imageUrl
+                        : images[selectedImage],
                   ),
                   SizedBox(height: 24.h),
                   ThumbnailList(
                     images: images,
                     selectedIndex: selectedImage,
-                    onSelected: (i) => setState(() => selectedImage = i),
+                    onSelected: (i) => setState(
+                      () => selectedImage = selectedImage == i ? -1 : i,
+                    ),
                   ),
                   SizedBox(height: 24.h),
                   _padded(Text(
