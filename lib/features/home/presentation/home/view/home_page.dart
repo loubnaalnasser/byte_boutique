@@ -162,9 +162,10 @@ class _HomePageState extends State<HomePage> {
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: currentTabIndex,
         onTap: (index) {
-          setState(() => currentTabIndex = index);
+          if (index == 1) Navigator.pushNamed(context, '/favorite');
+          if (index == 3) Navigator.pushNamed(context, '/profile');
         },
-        onCartTap: () {},
+        onCartTap: () => Navigator.pushNamed(context, '/cart'),
       ),
     );
   }
