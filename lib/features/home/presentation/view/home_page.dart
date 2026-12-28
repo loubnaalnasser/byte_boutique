@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../../core/utils/app_color.dart';
-import '../../../../../core/utils/text_styles.dart';
-import '../../../../../core/widget/custom_bottom_navigation_bar.dart';
+import '../../../../core/utils/app_color.dart';
+import '../../../../core/utils/text_styles.dart';
+import '../../../../core/widget/custom_bottom_navigation_bar.dart';
+import '../../../notifications/presentation/view/notifications_page.dart';
+import '../../../search/presentation/view/search_page.dart';
 import '../widget/category_item.dart';
 import '../widget/home_header.dart';
 import '../widget/new_arrivals_banner.dart';
@@ -22,43 +25,71 @@ class _HomePageState extends State<HomePage> {
   int currentTabIndex = 0;
   final List<String> categories = ['man', 'woman', 'child'];
 
-  final List<ProductItemMock> mockProducts = const [
-    ProductItemMock(
+  // TODO: استبدال الحالة المحلية بمصدر المفضلة المشترك (FavouritesCubit/Provider)
+  final Set<int> _favoriteIds = {2};
+
+  // TODO(API): لاحقاً تُستبدل ببيانات الـ API (FakeStoreAPI)
+  final List<ProductModel> mockProducts = const [
+    ProductModel(
       id: 1,
-      name: 'programmer T-shirt',
+      title: 'programmer T-shirt',
       price: 150.00,
       imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
     ),
-    ProductItemMock(
+    ProductModel(
       id: 2,
-      name: 'programmer T-shirt',
+      title: 'programmer T-shirt',
       price: 752.00,
       imageUrl:
           'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
-      isFavorite: true,
     ),
   ];
+
+  void _toggleFavorite(ProductModel product) {
+    setState(() {
+      if (_favoriteIds.contains(product.id)) {
+        _favoriteIds.remove(product.id);
+      } else {
+        _favoriteIds.add(product.id);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.grey50,
+      extendBody: false,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: 24.h),
+          padding: EdgeInsets.only(bottom: 32.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: 7.h),
-              HomeHeader(onMenuTap: () {}, onCartTap: () {}),
+
+              // 1) رأس الصفحة
+              HomeHeader(
+                onMenuTap: () => Navigator.pushNamed(context, '/menu'),
+                onCartTap: () => Navigator.pushNamed(context, '/cart'),
+              ),
+
               SizedBox(height: 22.h),
+
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SearchPage(),
+                            ),
+                          );
+                        },
                         child: Container(
                           height: 52.h,
                           padding: EdgeInsets.only(left: 26.w, right: 16.w),
@@ -75,10 +106,10 @@ class _HomePageState extends State<HomePage> {
                           ),
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.search,
-                                size: 20.r,
-                                color: AppColor.grey900,
+                              SvgPicture.asset(
+                                'assets/icons/search.svg',
+                                width: 20.r,
+                                height: 20.r,
                               ),
                               SizedBox(width: 12.w),
                               Text(
@@ -97,30 +128,31 @@ class _HomePageState extends State<HomePage> {
                     GestureDetector(
                       onTap: () {},
                       child: Container(
-                        width: 52.w,
-                        height: 52.h,
-                        decoration: BoxDecoration(
+                        width: 52.r,
+                        height: 52.r,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
                           color: AppColor.primary,
-                          borderRadius: BorderRadius.circular(14.r),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColor.black.withOpacity(0.06),
-                              blurRadius: 4.r,
-                              offset: Offset(0, 4.h),
-                            ),
-                          ],
+                          shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.tune,
-                          color: AppColor.white,
-                          size: 22.r,
+                        child: SvgPicture.asset(
+                          'assets/icons/filter.svg',
+                          width: 22.r,
+                          height: 22.r,
+                          colorFilter: const ColorFilter.mode(
+                            AppColor.white,
+                            BlendMode.srcIn,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
+
               SizedBox(height: 24.h),
+
+              // 3) Select Category
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Text('Select Category', style: TextStyles.rMedium16),
@@ -129,40 +161,60 @@ class _HomePageState extends State<HomePage> {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(categories.length, (index) {
-                    return CategoryItem(
-                      label: categories[index],
-                      isSelected: selectedCategoryIndex == index,
-                      onTap: () {
-                        setState(() => selectedCategoryIndex = index);
-                      },
-                    );
-                  }),
+                  children: [
+                    for (var i = 0; i < categories.length; i++) ...[
+                      if (i > 0) SizedBox(width: 14.w),
+                      CategoryItem(
+                        label: categories[i],
+                        isSelected: selectedCategoryIndex == i,
+                        onTap: () {
+                          setState(() => selectedCategoryIndex = i);
+                          // TODO(API): فلترة المنتجات حسب الفئة عند ربط الـ API
+                        },
+                      ),
+                    ],
+                  ],
                 ),
               ),
+
               SizedBox(height: 20.h),
+
+              // 4) Popular T-shirt
               SectionHeader(title: 'Popular T-shirt', onSeeAll: () {}),
               SizedBox(height: 10.h),
               PopularProducts(
                 products: mockProducts,
-                onProductTap: (p) {},
-                onFavoriteTap: (p) {},
-                onAddToCart: (p) {},
+                favoriteIds: _favoriteIds,
+                onProductTap: (p) {
+                  // TODO: فتح تفاصيل المنتج وتمرير p.id
+                },
+                onFavoriteTap: _toggleFavorite,
+                onAddToCart: (p) {
+                  // TODO: ربط الإضافة بمصدر السلة المشترك
+                },
               ),
+
               SizedBox(height: 16.h),
+
               SectionHeader(title: 'New Arrivals', onSeeAll: () {}),
-              SizedBox(height: 10.h),
+              SizedBox(height: 20.h),
               NewArrivalsBanner(onTap: () {}),
             ],
           ),
         ),
       ),
 
+      // الشريط السفلي المشترك
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: currentTabIndex,
         onTap: (index) {
           if (index == 1) Navigator.pushNamed(context, '/favorite');
+          if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const NotificationsPage()),
+            );
+          }
           if (index == 3) Navigator.pushNamed(context, '/profile');
         },
         onCartTap: () => Navigator.pushNamed(context, '/cart'),

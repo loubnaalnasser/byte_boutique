@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/auth/register/presentation/view/register_page.dart';
 import '../../features/auth/sign_in/presentation/view/sign_in_page.dart';
 import '../../features/favorites/presentation/view/favorites_page.dart';
-import '../../features/home/presentation/home/view/home_page.dart';
+import '../../features/home/presentation/view/home_page.dart';
 import '../../features/my_cart/presentation/view/cart_page.dart';
 import '../../features/onboarding/presentation/view/onboarding_screen.dart';
 import '../../features/profile/presentation/view/profile_page.dart';
