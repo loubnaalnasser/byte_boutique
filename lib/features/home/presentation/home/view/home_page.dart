@@ -158,6 +158,7 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
+
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: currentTabIndex,
         onTap: (index) {
