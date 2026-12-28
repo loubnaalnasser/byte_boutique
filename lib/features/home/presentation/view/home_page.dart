@@ -6,6 +6,7 @@ import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/custom_bottom_navigation_bar.dart';
 import '../../../notifications/presentation/view/notifications_page.dart';
+import '../../../product_details/presentation/view/product_details_page.dart';
 import '../../../search/presentation/view/search_page.dart';
 import '../widget/category_item.dart';
 import '../widget/home_header.dart';
@@ -185,9 +186,16 @@ class _HomePageState extends State<HomePage> {
               PopularProducts(
                 products: mockProducts,
                 favoriteIds: _favoriteIds,
-                onProductTap: (p) {
-                  // TODO: فتح تفاصيل المنتج وتمرير p.id
-                },
+                onProductTap: (p) => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ProductDetailsPage(
+                      product: p,
+                      isFavorite: _favoriteIds.contains(p.id),
+                    ),
+                  ),
+                ),
+
                 onFavoriteTap: _toggleFavorite,
                 onAddToCart: (p) {
                   // TODO: ربط الإضافة بمصدر السلة المشترك
