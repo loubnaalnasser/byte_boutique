@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../home/presentation/widget/popular_products.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
+import '../../../products/data/model/product_model2.dart';
 
 class SearchResults extends StatelessWidget {
-  final List<ProductModel> products;
-  final ValueChanged<ProductModel>? onProductTap;
-  final ValueChanged<ProductModel>? onAddToCart;
+  final List<ProductModel2> products;
+  final ValueChanged<ProductModel2>? onProductTap;
+  final ValueChanged<ProductModel2>? onAddToCart;
 
   const SearchResults({
     super.key,
@@ -50,11 +50,11 @@ class SearchResults extends StatelessWidget {
             child: Row(
               children: [
                 Image.network(
-                  item.imageUrl,
+                  item.image,
                   width: 60.w,
                   height: 60.h,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                  errorBuilder: (contexzt, error, satackTrace) => Image.asset(
                     'assets/images/png/summer_tshirt.png',
                     width: 60.w,
                     height: 60.h,
@@ -67,7 +67,7 @@ class SearchResults extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        item.name,
+                        item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyles.rMedium14,

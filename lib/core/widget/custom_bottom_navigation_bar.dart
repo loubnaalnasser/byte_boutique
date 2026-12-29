@@ -1,6 +1,8 @@
 import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../utils/app_color.dart';
 
 class AppBottomNavBar extends StatelessWidget {
@@ -25,7 +27,10 @@ class AppBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.sizeOf(context).width;
+    final double screenWidth = MediaQuery.sizeOf(
+      context,
+    ).width.clamp(0.0, 430.0);
+
     final double bottomInset = MediaQuery.of(context).padding.bottom;
 
     // مقياس موحّد نسبةً لعرض الفيغما (375) -> يمنع أي تشويه على أي شاشة
@@ -37,6 +42,7 @@ class AppBottomNavBar extends StatelessWidget {
       children: [
         SizedBox(
           width: double.infinity,
+
           height: barHeight,
           child: Stack(
             clipBehavior: Clip.none,

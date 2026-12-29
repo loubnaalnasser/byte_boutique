@@ -3,13 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../../core/utils/app_color.dart';
-import '../../../../../core/utils/text_styles.dart';
-import '../../../../../core/widget/custom_back_button.dart';
+import '../../../../core/services/get_all_products_service.dart';
+import '../../../../core/utils/app_color.dart';
+import '../../../../core/utils/text_styles.dart';
+import '../../../../core/widget/custom_back_button.dart';
+import '../../../favorites/data/favorites_store.dart';
+import '../../../my_cart/data/cart_store.dart';
+import '../../../product_details/presentation/view/product_details_page.dart';
+import '../../../products/data/model/product_mapper.dart';
+import '../../../products/data/model/product_model2.dart';
 import '../widget/search_history_item.dart';
 import '../widget/search_results.dart';
-
-import '../../../home/presentation/widget/popular_products.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -21,11 +25,13 @@ class SearchPage extends StatefulWidget {
 class _SearchPageState extends State<SearchPage> {
   final TextEditingController _controller = TextEditingController();
   final FocusNode _focusNode = FocusNode();
+  final GetAllProductsService _productsService = GetAllProductsService();
 
   Timer? _debounce;
   int _requestId = 0;
 
-  final List<String> _history = const [
+  // TODO: لاحقاً مصدر السجل المعتمد (SharedPreferences / Service)
+  List<String> _history = [
     'New T-Shirt',
     'Top T-shirt',
     'Programmer',
@@ -34,38 +40,42 @@ class _SearchPageState extends State<SearchPage> {
     'White Shirt',
   ];
 
-  List<ProductModel> _results = const [];
-  bool _showResults = false;
+  List<ProductModel2> _allProducts = const [];
+  bool _productsLoaded = false;
 
-  final List<ProductModel> _allProducts = const [
-    ProductModel(
-      id: 1,
-      title: 'programmer T-shirt',
-      price: 150.00,
-      imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-    ),
-    ProductModel(
-      id: 2,
-      title: 'Black Shirt',
-      price: 752.00,
-      imageUrl:
-          'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
-    ),
-    ProductModel(
-      id: 3,
-      title: 'White Shirt',
-      price: 99.00,
-      imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-    ),
-  ];
+  List<ProductModel2> _results = const [];
+  bool _showResults = false;
+  bool _isSearching = false;
+  String? _searchError;
 
   @override
   void initState() {
     super.initState();
-
+    FavoritesStore.load();
+    _preloadProducts();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _focusNode.requestFocus();
+      if (mounted) _focusNode.requestFocus();
     });
+  }
+
+  Future<void> _preloadProducts() async {
+    final products = await _productsService.getAllProducts();
+    if (!mounted || products == null) return;
+    setState(() {
+      _allProducts = products;
+      _productsLoaded = true;
+    });
+  }
+
+  Future<bool> _ensureProductsLoaded() async {
+    if (_productsLoaded) return true;
+    final products = await _productsService.getAllProducts();
+    if (!mounted || products == null) return false;
+    setState(() {
+      _allProducts = products;
+      _productsLoaded = true;
+    });
+    return true;
   }
 
   @override
@@ -78,7 +88,6 @@ class _SearchPageState extends State<SearchPage> {
 
   void _onChanged(String value) {
     _debounce?.cancel();
-
     final query = value.trim();
 
     if (query.isEmpty) {
@@ -86,11 +95,12 @@ class _SearchPageState extends State<SearchPage> {
       setState(() {
         _showResults = false;
         _results = const [];
+        _isSearching = false;
+        _searchError = null;
       });
       return;
     }
 
-    // Debounce 300ms
     _debounce = Timer(const Duration(milliseconds: 300), () {
       _performSearch(query);
     });
@@ -106,18 +116,34 @@ class _SearchPageState extends State<SearchPage> {
   Future<void> _performSearch(String query) async {
     final currentId = ++_requestId;
 
-    await Future.delayed(const Duration(milliseconds: 450));
+    setState(() {
+      _isSearching = true;
+      _searchError = null;
+      _showResults = true;
+    });
 
-    final q = query.toLowerCase();
-    final filtered = _allProducts
-        .where((p) => p.name.toLowerCase().contains(q))
-        .toList();
-
+    final loaded = await _ensureProductsLoaded();
     if (currentId != _requestId || !mounted) return;
 
+    if (!loaded) {
+      setState(() {
+        _isSearching = false;
+        _results = const [];
+        _searchError = 'تعذر تحميل المنتجات، حاولي مرة أخرى';
+      });
+      return;
+    }
+
+    final q = query.trim().toLowerCase();
+    final results = _allProducts.where((p) {
+      return p.title.toLowerCase().contains(q) ||
+          p.category.toLowerCase().contains(q) ||
+          p.description.toLowerCase().contains(q);
+    }).toList();
+
     setState(() {
-      _results = filtered;
-      _showResults = true;
+      _results = results;
+      _isSearching = false;
     });
   }
 
@@ -129,6 +155,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   void _onCancel() {
+    // TODO: تأكيد سلوك Cancel مع الفريق
     Navigator.maybePop(context);
   }
 
@@ -140,7 +167,9 @@ class _SearchPageState extends State<SearchPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 8.h), // ── Top Bar ──
+            SizedBox(height: 8.h),
+
+            // Top Bar
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: SizedBox(
@@ -182,6 +211,7 @@ class _SearchPageState extends State<SearchPage> {
 
             SizedBox(height: 20.h),
 
+            // Search Field
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
               child: Container(
@@ -226,17 +256,18 @@ class _SearchPageState extends State<SearchPage> {
                         ),
                       ),
                     ),
-
-                    SizedBox(width: 12.w),
+                    SizedBox(width: 6.w),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () {},
+                      onTap: () {
+                        // TODO: تأكيد وظيفة الميكروفون مع الفريق
+                      },
                       child: SvgPicture.asset(
                         'assets/icons/mike.svg',
                         width: 26.w,
                         height: 24.h,
                         colorFilter: const ColorFilter.mode(
-                          AppColor.grey600, // #707B81 من الفيغما
+                          AppColor.grey600,
                           BlendMode.srcIn,
                         ),
                       ),
@@ -254,38 +285,91 @@ class _SearchPageState extends State<SearchPage> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
                 child: _showResults
-                    ? SearchResults(
-                        products: _results,
-                        onProductTap: (p) {},
-                        onAddToCart: (p) {},
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Shirt',
-
-                            style: TextStyles.rMedium16.copyWith(
-                              fontSize: 18.sp,
-                              height: 1.22,
-                            ),
-                          ),
-                          SizedBox(height: 16.h),
-                          for (var i = 0; i < _history.length; i++) ...[
-                            SearchHistoryItem(
-                              text: _history[i],
-                              onTap: () => _onTapHistory(_history[i]),
-                            ),
-                            if (i != _history.length - 1)
-                              SizedBox(height: 18.h),
-                          ],
-                        ],
-                      ),
+                    ? _buildSearchResultsBody()
+                    : _buildHistoryList(),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildHistoryList() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Shirt',
+          style: TextStyles.rMedium16.copyWith(fontSize: 18.sp, height: 1.22),
+        ),
+        SizedBox(height: 16.h),
+        if (_history.isEmpty)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 24.h),
+            child: Center(
+              child: Text(
+                'No recent searches',
+                style: TextStyles.rMedium14.copyWith(color: AppColor.grey500),
+              ),
+            ),
+          )
+        else
+          for (var i = 0; i < _history.length; i++) ...[
+            SearchHistoryItem(
+              text: _history[i],
+              onTap: () => _onTapHistory(_history[i]),
+            ),
+            if (i != _history.length - 1) SizedBox(height: 18.h),
+          ],
+      ],
+    );
+  }
+
+  Widget _buildSearchResultsBody() {
+    if (_isSearching) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 32.h),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_searchError != null) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 32.h),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _searchError!,
+                style: TextStyles.pMedium14.copyWith(color: AppColor.grey600),
+              ),
+              SizedBox(height: 8.h),
+              TextButton(
+                onPressed: () => _performSearch(_controller.text),
+                child: const Text('إعادة المحاولة'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SearchResults(
+      products: _results,
+      onProductTap: (p) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailsPage(
+              product: p.toDetailsModel(),
+              isFavorite: FavoritesStore.ids.value.contains(p.id),
+            ),
+          ),
+        );
+      },
+      onAddToCart: (p) => CartStore.add(p),
     );
   }
 }
