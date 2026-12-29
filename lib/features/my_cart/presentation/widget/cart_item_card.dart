@@ -64,7 +64,7 @@ class _CartItemCardState extends State<CartItemCard> {
                         color: AppColor.grey50,
                         borderRadius: BorderRadius.circular(16.r),
                       ),
-                      child: ProductImage(url: product.imageUrl),
+                      child: ProductImage(url: product.image),
                     ),
                     SizedBox(width: 20.w),
                     Expanded(
@@ -73,7 +73,7 @@ class _CartItemCardState extends State<CartItemCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product.name,
+                            product.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyles.rMedium14,

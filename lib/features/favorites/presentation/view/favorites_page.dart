@@ -3,8 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/screen_header.dart';
-import '../../../product_details/data/model/product.dart';
-import '../../../product_details/presentation/view/product_details_page.dart';
+import '../../../../core/services/get_all_products_service.dart';
+import '../../../product_details/presentation/widget/load_error.dart';
+import '../../../products/data/model/product_model2.dart';
+import '../../data/favorites_store.dart';
 import '../widget/favorite_card.dart';
 
 class FavoritesPage extends StatefulWidget {
@@ -15,39 +17,23 @@ class FavoritesPage extends StatefulWidget {
 }
 
 class _FavoritesPageState extends State<FavoritesPage> {
-  List<ProductModel> products = [];
+  final _service = GetAllProductsService();
+  List<ProductModel2>? products;
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    loadFavorites();
+    loadProducts();
   }
 
-  // لما يجهز الـ API بتغيّر جوا هالتابع بس
-  Future<List<ProductModel>> getFavorites() async {
-    return const [
-      ProductModel(
-        id: 1,
-        title: 'Programmer T-shirt',
-        price: 58.7,
-        imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-      ),
-      ProductModel(
-        id: 2,
-        title: 'Programmer T-shirt',
-        price: 37.8,
-        imageUrl:
-            'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
-      ),
-    ];
-  }
-
-  Future<void> loadFavorites() async {
-    final result = await getFavorites();
+  Future<void> loadProducts() async {
+    setState(() => isLoading = true);
+    await FavoritesStore.load();
+    final result = await _service.getAllProducts();
     if (!mounted) return;
     setState(() {
-      products = List.of(result);
+      products = result;
       isLoading = false;
     });
   }
@@ -81,33 +67,40 @@ class _FavoritesPageState extends State<FavoritesPage> {
 
   Widget _content() {
     if (isLoading) return const Center(child: CircularProgressIndicator());
-    if (products.isEmpty) {
-      return Center(
-        child: Text('No favourites yet', style: TextStyles.rMedium16),
-      );
-    }
-    return GridView.builder(
-      padding: EdgeInsets.all(20.r),
-      itemCount: products.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisExtent: 209.h,
-        crossAxisSpacing: 20.w,
-        mainAxisSpacing: 20.h,
-      ),
-      itemBuilder: (context, index) {
-        final product = products[index];
-        return FavoriteCard(
-          key: ValueKey(product.id),
-          item: product,
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  ProductDetailsPage(product: product, isFavorite: true),
-            ),
+    final all = products;
+    if (all == null) return LoadError(onRetry: loadProducts);
+
+    return ValueListenableBuilder<Set<int>>(
+      valueListenable: FavoritesStore.ids,
+      builder: (context, ids, _) {
+        final favorites = all.where((p) => ids.contains(p.id)).toList();
+        if (favorites.isEmpty) {
+          return Center(
+            child: Text('No favourites yet', style: TextStyles.rMedium16),
+          );
+        }
+        return GridView.builder(
+          padding: EdgeInsets.all(20.r),
+          itemCount: favorites.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisExtent: 209.h,
+            crossAxisSpacing: 20.w,
+            mainAxisSpacing: 20.h,
           ),
-          onFavoriteTap: () => setState(() => products.remove(product)),
+          itemBuilder: (context, index) {
+            final product = favorites[index];
+            return FavoriteCard(
+              key: ValueKey(product.id),
+              item: product,
+              onTap: () => Navigator.pushNamed(
+                context,
+                '/product',
+                arguments: product.id,
+              ),
+              onFavoriteTap: () => FavoritesStore.toggle(product.id),
+            );
+          },
         );
       },
     );

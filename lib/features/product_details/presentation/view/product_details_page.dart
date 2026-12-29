@@ -7,36 +7,61 @@ import '../../../../core/widget/app_button.dart';
 import '../../../../core/widget/bag_icon_botton.dart';
 import '../../../../core/widget/custom_like.dart';
 import '../../../../core/widget/screen_header.dart';
-import '../../data/model/mock_details.dart';
+import '../../../../core/services/get_product_by_id_service.dart';
+import '../../../favorites/data/favorites_store.dart';
+import '../../../my_cart/data/cart_store.dart';
+import '../../../products/data/model/product_model2.dart';
 import '../../data/model/product.dart';
+import '../widget/load_error.dart';
 import '../widget/product_showcase.dart';
 import '../widget/thumbnail_list.dart';
 
 class ProductDetailsPage extends StatefulWidget {
-  final ProductModel product;
+  /// الهوم بيبعت product، ومنه مناخد الـ id بس
+  final ProductModel? product;
+  final int? productId;
+
+  /// باقية حتى ما ينكسر كود الهوم، الحالة الفعلية من FavoritesStore
   final bool isFavorite;
 
   const ProductDetailsPage({
     super.key,
-    required this.product,
+    this.product,
+    this.productId,
     this.isFavorite = false,
-  });
+  }) : assert(product != null || productId != null);
 
   @override
   State<ProductDetailsPage> createState() => _ProductDetailsPageState();
 }
 
 class _ProductDetailsPageState extends State<ProductDetailsPage> {
-  int selectedImage = -1; // -1 = صورة المنتج الأساسية
+  final _service = GetProductByIdService();
+  ProductModel2? product;
+  bool isLoading = true;
   bool isExpanded = false;
-  late bool isFavorite = widget.isFavorite;
+
+  @override
+  void initState() {
+    super.initState();
+    FavoritesStore.load();
+    loadProduct();
+  }
+
+  Future<void> loadProduct() async {
+    setState(() => isLoading = true);
+    final result = await _service.getProductById(
+      widget.productId ?? widget.product!.id,
+    );
+    if (!mounted) return;
+    setState(() {
+      product = result;
+      isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final product = widget.product;
-    // مؤقتاً، لما يرجّع الـ API عدة صور بتجي من هون
-    const images = kMockThumbnails;
-
     return Scaffold(
       backgroundColor: AppColor.grey50,
       body: SafeArea(
@@ -45,94 +70,110 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
             ScreenHeader(
               title: 'T-shirt Shop',
               action: BagIconBotton(
-                onCartTap: () {},
+                onCartTap: () => Navigator.pushNamed(context, '/cart'),
                 hasNotificationDot: true,
               ),
             ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                children: [
-                  _padded(Text(
-                    product.name,
-                    style: TextStyles.rBold32.copyWith(fontSize: 26.sp),
-                  )),
-                  if (product.category.isNotEmpty) ...[
-                    SizedBox(height: 8.h),
-                    _padded(Text(
-                      product.category,
-                      style: TextStyles.rMedium16
-                          .copyWith(color: AppColor.grey600),
-                    )),
-                  ],
-                  SizedBox(height: 8.h),
-                  ProductShowcase(
-                    price: product.price,
-                    imageUrl: selectedImage < 0
-                        ? product.imageUrl
-                        : images[selectedImage],
-                  ),
-                  SizedBox(height: 24.h),
-                  ThumbnailList(
-                    images: images,
-                    selectedIndex: selectedImage,
-                    onSelected: (i) => setState(
-                      () => selectedImage = selectedImage == i ? -1 : i,
-                    ),
-                  ),
-                  SizedBox(height: 24.h),
-                  _padded(Text(
-                    product.description,
-                    maxLines: isExpanded ? null : 3,
-                    overflow: isExpanded ? null : TextOverflow.ellipsis,
-                    style: TextStyles.pRegular12
-                        .copyWith(color: AppColor.grey600, height: 1.8),
-                  )),
-                  _padded(Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () =>
-                          setState(() => isExpanded = !isExpanded),
-                      child: Text(
-                        isExpanded ? 'Read Less' : 'Read More',
-                        style: TextStyles.pMedium14
-                            .copyWith(color: AppColor.primary),
-                      ),
-                    ),
-                  )),
-                ],
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26.r,
-                    backgroundColor: AppColor.grey100,
-                    child: CustomLike(
-                      key: ValueKey(product.id),
-                      isLiked: isFavorite,
-                      activeColor: AppColor.productRed,
-                      inactiveColor: AppColor.grey900,
-                      onTap: () => isFavorite = !isFavorite,
-                    ),
-                  ),
-                  SizedBox(width: 30.w),
-                  Expanded(
-                    child: AppButton(
-                      text: 'Add To Cart',
-                      icon: Icon(Icons.shopping_bag_outlined, size: 22.r),
-                      onPressed: () =>
-                          SnackbarAboutCart.showAddToCartSnackBar(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Expanded(child: _content()),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _content() {
+    if (isLoading) return const Center(child: CircularProgressIndicator());
+    final product = this.product;
+    if (product == null) return LoadError(onRetry: loadProduct);
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            children: [
+              _padded(Text(
+                product.title,
+                style: TextStyles.rBold32.copyWith(fontSize: 26.sp),
+              )),
+              if (product.category.isNotEmpty) ...[
+                SizedBox(height: 8.h),
+                _padded(Text(
+                  product.category,
+                  style: TextStyles.rMedium16
+                      .copyWith(color: AppColor.grey600),
+                )),
+              ],
+              SizedBox(height: 8.h),
+              ProductShowcase(
+                price: product.price,
+                imageUrl: product.image,
+              ),
+              SizedBox(height: 24.h),
+              ThumbnailList(
+                images: [product.image],
+                selectedIndex: 0,
+                onSelected: (_) {},
+              ),
+              SizedBox(height: 24.h),
+              _padded(Text(
+                product.description,
+                maxLines: isExpanded ? null : 3,
+                overflow: isExpanded ? null : TextOverflow.ellipsis,
+                style: TextStyles.pRegular12
+                    .copyWith(color: AppColor.grey600, height: 1.8),
+              )),
+              _padded(Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () =>
+                      setState(() => isExpanded = !isExpanded),
+                  child: Text(
+                    isExpanded ? 'Read Less' : 'Read More',
+                    style: TextStyles.pMedium14
+                        .copyWith(color: AppColor.primary),
+                  ),
+                ),
+              )),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 26.r,
+                backgroundColor: AppColor.grey100,
+                child: ValueListenableBuilder<Set<int>>(
+                  valueListenable: FavoritesStore.ids,
+                  builder: (context, ids, _) {
+                    final isLiked = ids.contains(product.id);
+                    return CustomLike(
+                      key: ValueKey('${product.id}-$isLiked'),
+                      isLiked: isLiked,
+                      activeColor: AppColor.productRed,
+                      inactiveColor: AppColor.grey900,
+                      onTap: () => FavoritesStore.toggle(product.id),
+                    );
+                  },
+                ),
+              ),
+              SizedBox(width: 30.w),
+              Expanded(
+                child: AppButton(
+                  text: 'Add To Cart',
+                  icon: Icon(Icons.shopping_bag_outlined, size: 22.r),
+                  onPressed: () {
+                    CartStore.add(product);
+                    SnackbarAboutCart.showAddToCartSnackBar(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
