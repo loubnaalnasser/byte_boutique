@@ -3,16 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
-import '../../../product_details/data/model/product.dart';
-
-export '../../../product_details/data/model/product.dart';
+import '../../../products/data/model/product_model2.dart';
 
 class PopularProducts extends StatelessWidget {
-  final List<ProductModel> products;
+  final List<ProductModel2> products;
   final Set<int> favoriteIds;
-  final ValueChanged<ProductModel>? onProductTap;
-  final ValueChanged<ProductModel>? onFavoriteTap;
-  final ValueChanged<ProductModel>? onAddToCart;
+  final ValueChanged<ProductModel2>? onProductTap;
+  final ValueChanged<ProductModel2>? onFavoriteTap;
+  final ValueChanged<ProductModel2>? onAddToCart;
 
   const PopularProducts({
     super.key,
@@ -26,12 +24,12 @@ class PopularProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 199.h, // Frame 251 = 199px
+      height: 199.h,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 20.w),
         itemCount: products.length,
-        separatorBuilder: (_, __) => SizedBox(width: 20.w), // Gap 20
+        separatorBuilder: (_, __) => SizedBox(width: 20.w),
         itemBuilder: (context, index) {
           final product = products[index];
           return _ProductCard(
@@ -48,7 +46,7 @@ class PopularProducts extends StatelessWidget {
 }
 
 class _ProductCard extends StatelessWidget {
-  final ProductModel item;
+  final ProductModel2 item;
   final bool isFavorite;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
@@ -86,10 +84,10 @@ class _ProductCard extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.contain,
                         child: SizedBox(
-                          width: 93.w, // image 2: 93×95
+                          width: 93.w,
                           height: 95.h,
                           child: Image.network(
-                            item.imageUrl,
+                            item.image,
                             fit: BoxFit.contain,
                             errorBuilder: (context, error, stackTrace) =>
                                 Image.asset(
@@ -102,14 +100,14 @@ class _ProductCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  if (item.isBestSeller)
-                    Text(
-                      'BEST SELLER',
-                      style: TextStyles.pMedium12.copyWith(height: 1.2),
-                    ),
+
+                  Text(
+                    'BEST SELLER',
+                    style: TextStyles.pMedium12.copyWith(height: 1.2),
+                  ),
                   SizedBox(height: 2.h),
                   Text(
-                    item.name,
+                    item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.pRegular16.copyWith(
@@ -131,6 +129,7 @@ class _ProductCard extends StatelessWidget {
               ),
             ),
 
+            // القلب
             Positioned(
               left: 12.w,
               top: 12.h,
@@ -145,7 +144,7 @@ class _ProductCard extends StatelessWidget {
               ),
             ),
 
-            // زر + الأخضر بالزاوية السفلية اليمنى
+            // زر +
             Positioned(
               right: 0,
               bottom: 0,

@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/services/get_all_products_service.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/custom_bottom_navigation_bar.dart';
+
+import '../../../favorites/data/favorites_store.dart';
+import '../../../my_cart/data/cart_store.dart';
 import '../../../notifications/presentation/view/notifications_page.dart';
 import '../../../product_details/presentation/view/product_details_page.dart';
+import '../../../products/data/model/product_mapper.dart';
+import '../../../products/data/model/product_model2.dart';
 import '../../../search/presentation/view/search_page.dart';
 import '../widget/category_item.dart';
 import '../widget/home_header.dart';
@@ -26,34 +32,79 @@ class _HomePageState extends State<HomePage> {
   int currentTabIndex = 0;
   final List<String> categories = ['man', 'woman', 'child'];
 
-  // TODO: استبدال الحالة المحلية بمصدر المفضلة المشترك (FavouritesCubit/Provider)
-  final Set<int> _favoriteIds = {2};
+  final GetAllProductsService _productsService = GetAllProductsService();
 
-  // TODO(API): لاحقاً تُستبدل ببيانات الـ API (FakeStoreAPI)
-  final List<ProductModel> mockProducts = const [
-    ProductModel(
-      id: 1,
-      title: 'programmer T-shirt',
-      price: 150.00,
-      imageUrl: 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-    ),
-    ProductModel(
-      id: 2,
-      title: 'programmer T-shirt',
-      price: 752.00,
-      imageUrl:
-          'https://fakestoreapi.com/img/71-3HjGNDUL._AC_SY879._SX._UX._SY._UY_.jpg',
-    ),
-  ];
+  List<ProductModel2> _allProducts = const [];
+  List<ProductModel2> _visibleProducts = const [];
+  bool _isLoading = true;
+  String? _error;
 
-  void _toggleFavorite(ProductModel product) {
+  @override
+  void initState() {
+    super.initState();
+    FavoritesStore.load();
+    _loadProducts();
+  }
+
+  Future<void> _loadProducts() async {
+    if (!mounted) return;
     setState(() {
-      if (_favoriteIds.contains(product.id)) {
-        _favoriteIds.remove(product.id);
-      } else {
-        _favoriteIds.add(product.id);
-      }
+      _isLoading = true;
+      _error = null;
     });
+
+    final products = await _productsService.getAllProducts();
+    if (!mounted) return;
+
+    if (products == null) {
+      setState(() {
+        _isLoading = false;
+        _error = 'تعذر تحميل المنتجات، حاولي مرة أخرى';
+      });
+      return;
+    }
+
+    setState(() {
+      _allProducts = products;
+      _visibleProducts = _filterByCategory(
+        products,
+        categories[selectedCategoryIndex],
+      );
+      _isLoading = false;
+    });
+  }
+
+  List<ProductModel2> _filterByCategory(
+    List<ProductModel2> products,
+    String uiCategory,
+  ) {
+    final cat = uiCategory.toLowerCase();
+
+    if (cat == 'man') {
+      return products
+          .where((p) => p.category.toLowerCase().contains('men'))
+          .toList();
+    }
+    if (cat == 'woman') {
+      return products
+          .where((p) => p.category.toLowerCase().contains('women'))
+          .toList();
+    }
+    // FakeStoreAPI ما فيه فئة child
+    if (cat == 'child') return const [];
+
+    return products;
+  }
+
+  void _selectCategory(int index) {
+    setState(() {
+      selectedCategoryIndex = index;
+      _visibleProducts = _filterByCategory(_allProducts, categories[index]);
+    });
+  }
+
+  void _toggleFavorite(ProductModel2 product) {
+    FavoritesStore.toggle(product.id);
   }
 
   @override
@@ -77,6 +128,7 @@ class _HomePageState extends State<HomePage> {
 
               SizedBox(height: 22.h),
 
+              // 2) حقل البحث + زر الفلترة
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Row(
@@ -168,10 +220,7 @@ class _HomePageState extends State<HomePage> {
                       CategoryItem(
                         label: categories[i],
                         isSelected: selectedCategoryIndex == i,
-                        onTap: () {
-                          setState(() => selectedCategoryIndex = i);
-                          // TODO(API): فلترة المنتجات حسب الفئة عند ربط الـ API
-                        },
+                        onTap: () => _selectCategory(i),
                       ),
                     ],
                   ],
@@ -183,22 +232,10 @@ class _HomePageState extends State<HomePage> {
               // 4) Popular T-shirt
               SectionHeader(title: 'Popular T-shirt', onSeeAll: () {}),
               SizedBox(height: 10.h),
-              PopularProducts(
-                products: mockProducts,
-                favoriteIds: _favoriteIds,
-                onProductTap: (p) => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => ProductDetailsPage(
-                      product: p,
-                      isFavorite: _favoriteIds.contains(p.id),
-                    ),
-                  ),
-                ),
-
-                onFavoriteTap: _toggleFavorite,
-                onAddToCart: (p) {
-                  // TODO: ربط الإضافة بمصدر السلة المشترك
+              ValueListenableBuilder<Set<int>>(
+                valueListenable: FavoritesStore.ids,
+                builder: (context, favoriteIds, _) {
+                  return _buildPopularSection(favoriteIds);
                 },
               ),
 
@@ -227,6 +264,67 @@ class _HomePageState extends State<HomePage> {
         },
         onCartTap: () => Navigator.pushNamed(context, '/cart'),
       ),
+    );
+  }
+
+  Widget _buildPopularSection(Set<int> favoriteIds) {
+    if (_isLoading) {
+      return SizedBox(
+        height: 199.h,
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_error != null) {
+      return SizedBox(
+        height: 199.h,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error!,
+                style: TextStyles.pMedium14.copyWith(color: AppColor.grey600),
+              ),
+              SizedBox(height: 8.h),
+              TextButton(
+                onPressed: _loadProducts,
+                child: const Text('إعادة المحاولة'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_visibleProducts.isEmpty) {
+      return SizedBox(
+        height: 199.h,
+        child: Center(
+          child: Text(
+            'لا توجد منتجات في هذه الفئة',
+            style: TextStyles.pMedium14.copyWith(color: AppColor.grey600),
+          ),
+        ),
+      );
+    }
+
+    return PopularProducts(
+      products: _visibleProducts,
+      favoriteIds: favoriteIds,
+      onProductTap: (p) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ProductDetailsPage(
+              product: p.toDetailsModel(),
+              isFavorite: favoriteIds.contains(p.id),
+            ),
+          ),
+        );
+      },
+      onFavoriteTap: _toggleFavorite,
+      onAddToCart: (p) => CartStore.add(p),
     );
   }
 }
