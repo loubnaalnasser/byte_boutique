@@ -3,11 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/custom_like.dart';
-import '../../../product_details/data/model/product.dart';
+import '../../../products/data/model/product_model2.dart';
 import '../../../product_details/presentation/widget/product_image.dart';
 
 class FavoriteCard extends StatelessWidget {
-  final ProductModel item;
+  final ProductModel2 item;
   final List<Color> colors;
   final VoidCallback onTap;
   final VoidCallback onFavoriteTap;
@@ -37,13 +37,12 @@ class FavoriteCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Center(child: ProductImage(url: item.imageUrl)),
+                    child: Center(child: ProductImage(url: item.image)),
                   ),
                   SizedBox(height: 8.h),
-                  if (item.isBestSeller)
-                    Text('BEST SELLER', style: TextStyles.pMedium12),
+                  Text('BEST SELLER', style: TextStyles.pMedium12),
                   Text(
-                    item.name,
+                    item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.rMedium14,

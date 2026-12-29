@@ -20,18 +20,26 @@ class ApiClient {
     required String baseUrl,
     required String endpoint,
   }) =>
-      _send(() => http.Request('GET', Uri.parse(baseUrl + endpoint)));
+      _send<Map<String, dynamic>>(
+          () => http.Request('GET', Uri.parse(baseUrl + endpoint)));
+
+  Future<List<dynamic>?> getList({
+    required String baseUrl,
+    required String endpoint,
+  }) =>
+      _send<List<dynamic>>(
+          () => http.Request('GET', Uri.parse(baseUrl + endpoint)));
 
   Future<Map<String, dynamic>?> postForm({
     required String endpoint,
     required Map<String, String> fields,
   }) =>
-      _send(() => http.MultipartRequest(
+      _send<Map<String, dynamic>>(() => http.MultipartRequest(
             'POST',
             Uri.parse(ApiConstants.baseUrl + endpoint),
           )..fields.addAll(fields));
 
-  Future<Map<String, dynamic>?> _send(
+  Future<T?> _send<T>(
     http.BaseRequest Function() buildRequest,
   ) async {
     http.Client? client;
@@ -51,7 +59,7 @@ class ApiClient {
       }
 
       final data = jsonDecode(utf8.decode(response.bodyBytes));
-      if (data is Map<String, dynamic>) return data;
+      if (data is T) return data ;
       debugPrint('$operation unexpected response structure');
     } on TimeoutException {
       debugPrint('$operation timed out');

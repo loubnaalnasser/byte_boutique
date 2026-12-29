@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:project1/features/product_details/presentation/view/product_details_page.dart';
 
 import '../../features/auth/register/presentation/view/register_page.dart';
 import '../../features/auth/sign_in/presentation/view/sign_in_page.dart';
@@ -28,6 +29,10 @@ Route<dynamic> appRoute(RouteSettings settings) => MaterialPageRoute(
     _ => Scaffold(
       appBar: AppBar(),
       body: Center(child: Text('${settings.name} (قيد العمل)')),
+    ),
+    // ignore: unreachable_switch_case, dead_code
+    '/product'=> ProductDetailsPage(
+      productId: settings.arguments as int,
     ),
   },
 );
