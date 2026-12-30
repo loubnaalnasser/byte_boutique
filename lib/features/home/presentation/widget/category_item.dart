@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/utils/app_color.dart';
-import '../../../../core/utils/text_styles.dart';
+import '../../../../core/utils/app_font.dart';
 
 class CategoryItem extends StatelessWidget {
   final String label;
@@ -17,24 +17,41 @@ class CategoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          height: 40.h,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isSelected ? AppColor.primary : AppColor.white,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Text(
-            label,
-            style: TextStyles.pMedium14.copyWith(
-              color: isSelected ? AppColor.white : AppColor.grey900,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double u = (constraints.maxWidth / 157).clamp(0.8, 1.15);
+        return GestureDetector(
+          onTap: onTap,
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? AppColor.primary : AppColor.white,
+              borderRadius: BorderRadius.circular(8 * u),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  offset: Offset(0, 2 * u),
+                  blurRadius: 48 * u,
+                ),
+              ],
+            ),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: isSelected ? AppColor.white : AppColor.grey900,
+                fontFamily: AppFont.poppins,
+                fontWeight: FontWeight.w400,
+                fontSize: 12 * u,
+                letterSpacing: 1 * u,
+                height: 1.0,
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

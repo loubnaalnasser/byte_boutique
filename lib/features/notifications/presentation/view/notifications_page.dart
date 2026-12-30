@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/custom_back_button.dart';
+import '../../../../core/widget/custom_bottom_navigation_bar.dart';
 import '../../data/model/notification_model.dart';
 import '../widget/notification_section.dart';
 
@@ -61,7 +61,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     ),
   ];
 
-  // TODO: لا تُسقطي الإشعارات الأقدم عند غياب عنوان لها في الصورة
   final List<NotificationModel> _older = const [];
 
   void _onDeleteTap() {}
@@ -72,17 +71,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
         _recent.isEmpty && _yesterday.isEmpty && _older.isEmpty;
 
     return Scaffold(
-      backgroundColor: AppColor.grey50, // #F7F7F9
+      backgroundColor: AppColor.grey50,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 4.h), // Top 48 مع SafeArea (~44)
-            // ── Top Bar (Frame 313: 335×44) ──
+            const SizedBox(height: 4),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
-                height: 44.h,
+                height: 44,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -96,14 +94,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           iconSize: 14,
                           onPressed: () => Navigator.maybePop(context),
                         ),
-
                         GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: _isDeleting ? null : _onDeleteTap,
                           child: SvgPicture.asset(
                             'assets/icons/delete.svg',
-                            width: 44.r,
-                            height: 44.r,
+                            width: 44,
+                            height: 44,
                           ),
                         ),
                       ],
@@ -116,14 +113,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 ),
               ),
             ),
-
-            SizedBox(height: 16.h),
-            // ── Content ──
+            const SizedBox(height: 16),
             Expanded(
               child: isEmpty
                   ? _buildEmptyState()
                   : ListView(
-                      padding: EdgeInsets.only(bottom: 24.h),
+                      padding: const EdgeInsets.only(bottom: 32),
                       children: [
                         if (_recent.isNotEmpty) ...[
                           NotificationSection(
@@ -132,7 +127,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             gapAfterTitle: 16,
                             onItemTap: (n) {},
                           ),
-                          if (_yesterday.isNotEmpty) SizedBox(height: 40.h),
+                          if (_yesterday.isNotEmpty) const SizedBox(height: 40),
                         ],
                         if (_yesterday.isNotEmpty)
                           NotificationSection(
@@ -142,7 +137,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             onItemTap: (n) {},
                           ),
                         if (_older.isNotEmpty) ...[
-                          SizedBox(height: 40.h),
+                          const SizedBox(height: 40),
                           NotificationSection(
                             title: 'Older',
                             items: _older,
@@ -155,6 +150,21 @@ class _NotificationsPageState extends State<NotificationsPage> {
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: AppBottomNavBar(
+        currentIndex: 2,
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.pushNamedAndRemoveUntil(context, '/home', (_) => false);
+          } else if (index == 1) {
+            Navigator.pushReplacementNamed(context, '/favorite');
+          } else if (index == 2) {
+            return;
+          } else if (index == 3) {
+            Navigator.pushReplacementNamed(context, '/profile');
+          }
+        },
+        onCartTap: () => Navigator.pushNamed(context, '/cart'),
       ),
     );
   }
