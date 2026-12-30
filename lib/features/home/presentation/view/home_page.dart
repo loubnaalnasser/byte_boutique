@@ -12,6 +12,7 @@ import '../../../notifications/presentation/view/notifications_page.dart';
 import '../../../product_details/presentation/view/product_details_page.dart';
 import '../../../products/data/model/product_mapper.dart';
 import '../../../products/data/model/product_model2.dart';
+import '../../../profile/presentation/view/profile_page.dart';
 import '../../../search/presentation/view/search_page.dart';
 import '../widget/category_item.dart';
 import '../widget/home_header.dart';
@@ -30,7 +31,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int selectedCategoryIndex = 0;
-  int currentTabIndex = 0;
   List<String> categories = [];
 
   final GetAllProductsService _productsService = GetAllProductsService();
@@ -131,15 +131,12 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 7 * s), // 1) Header
+                  SizedBox(height: 7 * s),
                   HomeHeader(
                     onMenuTap: () => Navigator.pushNamed(context, '/menu'),
                     onCartTap: () => Navigator.pushNamed(context, '/cart'),
                   ),
-
                   SizedBox(height: 22 * s),
-
-                  // 2) Search + Filter
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
@@ -230,10 +227,7 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-
                   SizedBox(height: 24 * s),
-
-                  // 3) Select Category
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Text(
@@ -247,9 +241,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                   ),
-
                   SizedBox(height: 16 * s),
-
                   if (categories.isNotEmpty)
                     SizedBox(
                       height: 40 * s,
@@ -270,10 +262,7 @@ class _HomePageState extends State<HomePage> {
                         },
                       ),
                     ),
-
                   SizedBox(height: 24 * s),
-
-                  // 4) Popular T-shirt
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: SectionHeader(
@@ -281,19 +270,14 @@ class _HomePageState extends State<HomePage> {
                       onSeeAll: _openSeeAllProducts,
                     ),
                   ),
-
                   SizedBox(height: 12 * s),
-
                   ValueListenableBuilder<Set<int>>(
                     valueListenable: FavoritesStore.ids,
                     builder: (context, favoriteIds, _) {
                       return _buildPopularSection(favoriteIds, s);
                     },
                   ),
-
                   SizedBox(height: 24 * s),
-
-                  // 5) New Arrivals
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: SectionHeader(
@@ -302,12 +286,16 @@ class _HomePageState extends State<HomePage> {
                       onSeeAll: _openOffersPage,
                     ),
                   ),
-
                   SizedBox(height: 24 * s),
-
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: NewArrivalsBanner(onTap: _openOffersPage),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 385),
+                        child: NewArrivalsBanner(onTap: _openOffersPage),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -315,27 +303,37 @@ class _HomePageState extends State<HomePage> {
           },
         ),
       ),
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: currentTabIndex,
-        onTap: (index) {
-          if (index == 0) {
-            setState(() => currentTabIndex = 0);
-          }
-          if (index == 1) {
-            Navigator.pushNamed(context, '/favorite');
-          }
-          if (index == 2) {
-            Navigator.push(
-              context,
+      bottomNavigationBar: _buildBottomBar(context, 0),
+    );
+  }
+
+  Widget _buildBottomBar(BuildContext context, int currentIndex) {
+    final navigator = Navigator.of(context);
+    return AppBottomNavBar(
+      currentIndex: currentIndex,
+      onTap: (index) {
+        if (index == currentIndex) return;
+        switch (index) {
+          case 0:
+            navigator.maybePop();
+            return;
+          case 1:
+            navigator.pushNamed('/favorite');
+            return;
+          case 2:
+            navigator.push(
               MaterialPageRoute(builder: (_) => const NotificationsPage()),
             );
-          }
-          if (index == 3) {
-            Navigator.pushNamed(context, '/profile');
-          }
-        },
-        onCartTap: () => Navigator.pushNamed(context, '/cart'),
-      ),
+            return;
+          case 3:
+          case 3:
+            navigator.push(
+              MaterialPageRoute(builder: (_) => const ProfilePage()),
+            );
+            return;
+        }
+      },
+      onCartTap: () => navigator.pushNamed('/cart'),
     );
   }
 
