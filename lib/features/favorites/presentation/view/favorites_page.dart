@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/screen_header.dart';
@@ -51,10 +52,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
               action: CircleAvatar(
                 radius: 22.r,
                 backgroundColor: AppColor.white,
-                child: Icon(
-                  Icons.favorite_border,
-                  size: 22.r,
-                  color: AppColor.grey900,
+                child: SvgPicture.asset(
+                  'assets/icons/heart.svg',
+                  width: 22.r,
+                  height: 22.r,
                 ),
               ),
             ),

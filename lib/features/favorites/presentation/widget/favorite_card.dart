@@ -69,11 +69,15 @@ class FavoriteCard extends StatelessWidget {
             Positioned(
               left: 8.w,
               top: 8.h,
-              child: CustomLike(
-                isLiked: true,
-                size: 20,
-                activeColor: AppColor.productRed,
-                onTap: onFavoriteTap,
+              child: CircleAvatar(
+                radius: 14.r,
+                backgroundColor: AppColor.grey50,
+                child: CustomLike(
+                  isLiked: true,
+                  size: 16,
+                  activeColor: AppColor.productRed,
+                  onTap: onFavoriteTap,
+                ),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/add_removed_cart_snackbar.dart';
@@ -163,7 +164,15 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               Expanded(
                 child: AppButton(
                   text: 'Add To Cart',
-                  icon: Icon(Icons.shopping_bag_outlined, size: 22.r),
+                  icon: SvgPicture.asset(
+                    'assets/icons/bag.svg',
+                    width: 22.r,
+                    height: 22.r,
+                    colorFilter: const ColorFilter.mode(
+                      AppColor.white,
+                      BlendMode.srcIn,
+                    ),
+                  ),
                   onPressed: () {
                     CartStore.add(product);
                     SnackbarAboutCart.showAddToCartSnackBar(context);

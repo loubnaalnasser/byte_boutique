@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:project1/core/utils/app_color.dart';
 
 class BagIconBotton extends StatelessWidget {
@@ -26,10 +27,11 @@ class BagIconBotton extends StatelessWidget {
               color: AppColor.white,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.shopping_bag_outlined,
-              color: AppColor.grey900,
-              size: 22.r,
+            alignment: Alignment.center,
+            child: SvgPicture.asset(
+              'assets/icons/bag.svg',
+              width: 22.r,
+              height: 22.r,
             ),
           ),
           if (hasNotificationDot)
