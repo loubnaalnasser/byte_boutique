@@ -31,7 +31,13 @@ class SideMenuItem extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: TextStyles.rMedium16.copyWith(color: AppColor.white),
+                style: TextStyles.rMedium16.copyWith(
+                  color: AppColor.white,
+                  fontSize: (MediaQuery.sizeOf(context).width * 0.015).clamp(
+                    16.0,
+                    22.0,
+                  ),
+                ),
               ),
             ),
             if (showArrow) ...[
