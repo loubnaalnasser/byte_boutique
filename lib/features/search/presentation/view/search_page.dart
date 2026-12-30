@@ -14,6 +14,7 @@ import '../../../products/data/model/product_mapper.dart';
 import '../../../products/data/model/product_model2.dart';
 import '../widget/search_history_item.dart';
 import '../widget/search_results.dart';
+import '../../../../core/widget/cart_snackbar.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -30,7 +31,6 @@ class _SearchPageState extends State<SearchPage> {
   Timer? _debounce;
   int _requestId = 0;
 
-  // TODO: لاحقاً مصدر السجل المعتمد (SharedPreferences / Service)
   List<String> _history = [
     'New T-Shirt',
     'Top T-shirt',
@@ -155,7 +155,6 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   void _onCancel() {
-    // TODO: تأكيد سلوك Cancel مع الفريق
     Navigator.maybePop(context);
   }
 
@@ -259,9 +258,7 @@ class _SearchPageState extends State<SearchPage> {
                     SizedBox(width: 6.w),
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        // TODO: تأكيد وظيفة الميكروفون مع الفريق
-                      },
+                      onTap: () {},
                       child: SvgPicture.asset(
                         'assets/icons/mike.svg',
                         width: 26.w,
@@ -369,7 +366,10 @@ class _SearchPageState extends State<SearchPage> {
           ),
         );
       },
-      onAddToCart: (p) => CartStore.add(p),
+      onAddToCart: (p) {
+        CartStore.add(p);
+        showAddedToCartSnackBar(context, p.title);
+      },
     );
   }
 }

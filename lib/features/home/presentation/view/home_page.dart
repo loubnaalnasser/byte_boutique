@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/services/get_all_products_service.dart';
 import '../../../../core/utils/app_color.dart';
-import '../../../../core/utils/text_styles.dart';
+import '../../../../core/utils/app_font.dart';
+import '../../../../core/widget/cart_snackbar.dart';
 import '../../../../core/widget/custom_bottom_navigation_bar.dart';
 import '../../../favorites/data/favorites_store.dart';
 import '../../../my_cart/data/cart_store.dart';
@@ -18,6 +18,8 @@ import '../widget/home_header.dart';
 import '../widget/new_arrivals_banner.dart';
 import '../widget/popular_products.dart';
 import '../widget/section_header.dart';
+import 'new_arrivals_offers_page.dart';
+import 'see_all_products_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -29,7 +31,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int selectedCategoryIndex = 0;
   int currentTabIndex = 0;
-  final List<String> categories = ['man', 'woman', 'child'];
+  List<String> categories = [];
 
   final GetAllProductsService _productsService = GetAllProductsService();
 
@@ -43,6 +45,16 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     FavoritesStore.load();
     _loadProducts();
+  }
+
+  List<ProductModel2> _productsForCategory(
+    List<ProductModel2> products,
+    String category,
+  ) {
+    final target = category.trim().toLowerCase();
+    return products
+        .where((p) => p.category.trim().toLowerCase() == target)
+        .toList();
   }
 
   Future<void> _loadProducts() async {
@@ -63,229 +75,294 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
+    final uniqueCategories = products
+        .map((p) => p.category.trim())
+        .where((c) => c.isNotEmpty)
+        .toSet()
+        .toList();
+
     setState(() {
       _allProducts = products;
-      _visibleProducts = _filterByCategory(
-        products,
-        categories[selectedCategoryIndex],
-      );
+      categories = uniqueCategories;
+      selectedCategoryIndex = 0;
+      _visibleProducts = uniqueCategories.isEmpty
+          ? const []
+          : _productsForCategory(products, uniqueCategories[0]);
       _isLoading = false;
     });
-  }
-
-  List<ProductModel2> _filterByCategory(
-    List<ProductModel2> products,
-    String uiCategory,
-  ) {
-    final cat = uiCategory.toLowerCase();
-
-    if (cat == 'man') {
-      return products
-          .where((p) => p.category.toLowerCase().contains('men'))
-          .toList();
-    }
-    if (cat == 'woman') {
-      return products
-          .where((p) => p.category.toLowerCase().contains('women'))
-          .toList();
-    }
-    // FakeStoreAPI ما فيه فئة child
-    if (cat == 'child') return const [];
-
-    return products;
   }
 
   void _selectCategory(int index) {
     setState(() {
       selectedCategoryIndex = index;
-      _visibleProducts = _filterByCategory(_allProducts, categories[index]);
+      _visibleProducts = _productsForCategory(_allProducts, categories[index]);
     });
   }
 
-  void _toggleFavorite(ProductModel2 product) {
-    FavoritesStore.toggle(product.id);
+  void _openSeeAllProducts() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SeeAllProductsPage(title: 'All Products'),
+      ),
+    );
+  }
+
+  void _openOffersPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NewArrivalsOffersPage()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColor.grey50,
-      extendBody: false,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: 32.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 7.h),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final double s =
+                (constraints.maxWidth > 430 ? 430 : constraints.maxWidth) /
+                375.0;
 
-              // 1) رأس الصفحة
-              HomeHeader(
-                onMenuTap: () => Navigator.pushNamed(context, '/menu'),
-                onCartTap: () => Navigator.pushNamed(context, '/cart'),
-              ),
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(bottom: 32 * s),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 7 * s), // 1) Header
+                  HomeHeader(
+                    onMenuTap: () => Navigator.pushNamed(context, '/menu'),
+                    onCartTap: () => Navigator.pushNamed(context, '/cart'),
+                  ),
 
-              SizedBox(height: 22.h),
+                  SizedBox(height: 22 * s),
 
-              // 2) حقل البحث + زر الفلترة
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SearchPage(),
+                  // 2) Search + Filter
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const SearchPage(),
+                                ),
+                              );
+                            },
+                            child: Container(
+                              height: 52 * s,
+                              padding: EdgeInsets.only(
+                                left: 26 * s,
+                                right: 16 * s,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColor.white,
+                                borderRadius: BorderRadius.circular(14 * s),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.04),
+                                    blurRadius: 4 * s,
+                                    offset: Offset(0, 4 * s),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/search.svg',
+                                    width: 20 * s,
+                                    height: 20 * s,
+                                  ),
+                                  SizedBox(width: 12 * s),
+                                  Expanded(
+                                    child: Text(
+                                      'Looking for ......',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: AppColor.grey700,
+                                        fontFamily: AppFont.poppins,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12 * s,
+                                        height: 20 / 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 14 * s),
+                        GestureDetector(
+                          onTap: () {},
+                          child: Container(
+                            width: 52 * s,
+                            height: 52 * s,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: AppColor.primary,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.06),
+                                  blurRadius: 4 * s,
+                                  offset: Offset(0, 4 * s),
+                                ),
+                              ],
+                            ),
+                            child: SvgPicture.asset(
+                              'assets/icons/filter.svg',
+                              width: 22 * s,
+                              height: 22 * s,
+                              colorFilter: const ColorFilter.mode(
+                                AppColor.white,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: 24 * s),
+
+                  // 3) Select Category
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Text(
+                      'Select Category',
+                      style: TextStyle(
+                        color: AppColor.grey900,
+                        fontFamily: AppFont.raleway,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 16 * s,
+                        height: 1.0,
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: 16 * s),
+
+                  if (categories.isNotEmpty)
+                    SizedBox(
+                      height: 40 * s,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: categories.length,
+                        separatorBuilder: (_, __) => SizedBox(width: 10 * s),
+                        itemBuilder: (context, i) {
+                          return SizedBox(
+                            width: 145 * s,
+                            child: CategoryItem(
+                              label: categories[i],
+                              isSelected: selectedCategoryIndex == i,
+                              onTap: () => _selectCategory(i),
                             ),
                           );
                         },
-                        child: Container(
-                          height: 52.h,
-                          padding: EdgeInsets.only(left: 26.w, right: 16.w),
-                          decoration: BoxDecoration(
-                            color: AppColor.white,
-                            borderRadius: BorderRadius.circular(14.r),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColor.black.withOpacity(0.04),
-                                blurRadius: 4.r,
-                                offset: Offset(0, 4.h),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/search.svg',
-                                width: 20.r,
-                                height: 20.r,
-                              ),
-                              SizedBox(width: 12.w),
-                              Text(
-                                'Looking for ......',
-                                style: TextStyles.pRegular16.copyWith(
-                                  fontSize: 13.sp,
-                                  color: AppColor.grey600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ),
-                    SizedBox(width: 14.w),
-                    GestureDetector(
-                      onTap: () {},
-                      child: Container(
-                        width: 52.r,
-                        height: 52.r,
-                        alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          color: AppColor.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: SvgPicture.asset(
-                          'assets/icons/filter.svg',
-                          width: 22.r,
-                          height: 22.r,
-                          colorFilter: const ColorFilter.mode(
-                            AppColor.white,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
+
+                  SizedBox(height: 24 * s),
+
+                  // 4) Popular T-shirt
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: SectionHeader(
+                      title: 'Popular T-shirt',
+                      onSeeAll: _openSeeAllProducts,
                     ),
-                  ],
-                ),
+                  ),
+
+                  SizedBox(height: 12 * s),
+
+                  ValueListenableBuilder<Set<int>>(
+                    valueListenable: FavoritesStore.ids,
+                    builder: (context, favoriteIds, _) {
+                      return _buildPopularSection(favoriteIds, s);
+                    },
+                  ),
+
+                  SizedBox(height: 24 * s),
+
+                  // 5) New Arrivals
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: SectionHeader(
+                      title: 'New Arrivals',
+                      semiBoldTitle: true,
+                      onSeeAll: _openOffersPage,
+                    ),
+                  ),
+
+                  SizedBox(height: 24 * s),
+
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: NewArrivalsBanner(onTap: _openOffersPage),
+                  ),
+                ],
               ),
-
-              SizedBox(height: 24.h),
-
-              // 3) Select Category
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Text('Select Category', style: TextStyles.rMedium16),
-              ),
-              SizedBox(height: 10.h),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < categories.length; i++) ...[
-                      if (i > 0) SizedBox(width: 14.w),
-                      CategoryItem(
-                        label: categories[i],
-                        isSelected: selectedCategoryIndex == i,
-                        onTap: () => _selectCategory(i),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-              SizedBox(height: 20.h),
-
-              // 4) Popular T-shirt
-              SectionHeader(title: 'Popular T-shirt', onSeeAll: () {}),
-              SizedBox(height: 10.h),
-              ValueListenableBuilder<Set<int>>(
-                valueListenable: FavoritesStore.ids,
-                builder: (context, favoriteIds, _) {
-                  return _buildPopularSection(favoriteIds);
-                },
-              ),
-
-              SizedBox(height: 16.h),
-
-              SectionHeader(title: 'New Arrivals', onSeeAll: () {}),
-              SizedBox(height: 20.h),
-              NewArrivalsBanner(onTap: () {}),
-            ],
-          ),
+            );
+          },
         ),
       ),
-
-      // الشريط السفلي المشترك
       bottomNavigationBar: AppBottomNavBar(
         currentIndex: currentTabIndex,
         onTap: (index) {
-          if (index == 1) Navigator.pushNamed(context, '/favorite');
+          if (index == 0) {
+            setState(() => currentTabIndex = 0);
+          }
+          if (index == 1) {
+            Navigator.pushNamed(context, '/favorite');
+          }
           if (index == 2) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const NotificationsPage()),
             );
           }
-          if (index == 3) Navigator.pushNamed(context, '/profile');
+          if (index == 3) {
+            Navigator.pushNamed(context, '/profile');
+          }
         },
         onCartTap: () => Navigator.pushNamed(context, '/cart'),
       ),
     );
   }
 
-  Widget _buildPopularSection(Set<int> favoriteIds) {
+  Widget _buildPopularSection(Set<int> favoriteIds, double s) {
     if (_isLoading) {
       return SizedBox(
-        height: 199.h,
+        height: 199 * s,
         child: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_error != null) {
       return SizedBox(
-        height: 199.h,
+        height: 199 * s,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 _error!,
-                style: TextStyles.pMedium14.copyWith(color: AppColor.grey600),
+                style: TextStyle(
+                  color: AppColor.grey600,
+                  fontFamily: AppFont.poppins,
+                  fontSize: 14 * s,
+                ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8 * s),
               TextButton(
                 onPressed: _loadProducts,
                 child: const Text('إعادة المحاولة'),
@@ -298,11 +375,15 @@ class _HomePageState extends State<HomePage> {
 
     if (_visibleProducts.isEmpty) {
       return SizedBox(
-        height: 199.h,
+        height: 199 * s,
         child: Center(
           child: Text(
             'لا توجد منتجات في هذه الفئة',
-            style: TextStyles.pMedium14.copyWith(color: AppColor.grey600),
+            style: TextStyle(
+              color: AppColor.grey600,
+              fontFamily: AppFont.poppins,
+              fontSize: 14 * s,
+            ),
           ),
         ),
       );
@@ -322,8 +403,11 @@ class _HomePageState extends State<HomePage> {
           ),
         );
       },
-      onFavoriteTap: _toggleFavorite,
-      onAddToCart: (p) => CartStore.add(p),
+      onFavoriteTap: (p) => FavoritesStore.toggle(p.id),
+      onAddToCart: (p) {
+        CartStore.add(p);
+        showAddedToCartSnackBar(context, p.title);
+      },
     );
   }
 }

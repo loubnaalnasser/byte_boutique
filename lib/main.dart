@@ -24,7 +24,7 @@ class MyApp extends StatelessWidget {
       designSize: const Size(375, 812),
       minTextAdapt: true,
       fontSizeResolver: (size, screen) =>
-      screen.radius(1).clamp(0.9, 2.0) * size,
+          screen.radius(1).clamp(0.9, 2.0) * size,
       builder: (context, child) => MaterialApp(
         debugShowCheckedModeBanner: false,
         builder: (context, child) => MediaQuery.withClampedTextScaling(

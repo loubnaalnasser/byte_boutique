@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../data/model/notification_model.dart';
@@ -33,7 +32,7 @@ class NotificationSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(left: 20.w),
+          padding: const EdgeInsets.only(left: 20),
           child: Text(
             title,
             style: TextStyles.rSemiBold18.copyWith(
@@ -42,13 +41,13 @@ class NotificationSection extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: gapAfterTitle.h),
+        SizedBox(height: gapAfterTitle),
         for (var i = 0; i < items.length; i++) ...[
           NotificationItem(
             item: items[i],
             onTap: () => onItemTap?.call(items[i]),
           ),
-          if (i != items.length - 1) SizedBox(height: 16.h),
+          if (i != items.length - 1) const SizedBox(height: 16),
         ],
       ],
     );

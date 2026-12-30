@@ -1,4 +1,3 @@
-// TODO(API): توحيد صيغة استجابة الإشعارات مع الفريق قبل الربط
 enum NotificationType { purchase, offer }
 
 class NotificationModel {
