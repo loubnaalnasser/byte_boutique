@@ -43,7 +43,8 @@ class TextStyles {
     double? height,
   ]) => TextStyle(
     color: color,
-    fontSize: size.sp,
+    //fontSize: size.sp,
+    fontSize: size.sp.clamp(size * 0.9, size * 1.15),
     fontWeight: weight,
     fontFamily: font,
     letterSpacing: letterSpacing,
