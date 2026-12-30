@@ -13,49 +13,54 @@ class OnboardingPageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        for (final d in page.doodles)
-          Positioned(
-            left: (d.left + d.width / 2).w - (d.width / 2).r,
-            top: d.top.h,
-            child: Image.asset(
-              'assets/images/png/${d.name}.png',
-              width: d.width.r,
-            ),
-          ),
-        Positioned(
-          top: 328.h,
-          left: 16.w,
-          right: 16.w,
-          child: Text(
-            page.title,
-            textAlign: TextAlign.center,
-            style: TextStyles.style(
-              AppColor.grey100,
-              isFirst ? 30 : 34,
-              isFirst ? FontWeight.w900 : FontWeight.w700,
-              AppFont.raleway,
-              null,
-              1.3,
-            ),
-          ),
-        ),
-        if (page.subtitle != null)
-          Positioned(
-            top: 446.h,
-            left: 16.w,
-            right: 16.w,
-            child: Text(
-              page.subtitle!,
-              textAlign: TextAlign.center,
-              style: TextStyles.pRegular16.copyWith(
-                color: AppColor.grey200,
-                height: 1.5,
+    return LayoutBuilder(
+      builder: (context, c) {
+        final k = c.maxWidth / 375;
+        return Stack(
+          children: [
+            for (final d in page.doodles)
+              Positioned(
+                left: d.left * k,
+                top: d.top.h,
+                child: Image.asset(
+                  'assets/images/png/${d.name}.png',
+                  width: d.width * k.clamp(0.9, 1.2),
+                ),
+              ),
+            Positioned(
+              top: 328.h,
+              left: 16,
+              right: 16,
+              child: Text(
+                page.title,
+                textAlign: TextAlign.center,
+                style: TextStyles.style(
+                  AppColor.grey100,
+                  isFirst ? 30 : 34,
+                  isFirst ? FontWeight.w900 : FontWeight.w700,
+                  AppFont.raleway,
+                  null,
+                  1.3,
+                ),
               ),
             ),
-          ),
-      ],
+            if (page.subtitle != null)
+              Positioned(
+                top: 446.h,
+                left: 16,
+                right: 16,
+                child: Text(
+                  page.subtitle!,
+                  textAlign: TextAlign.center,
+                  style: TextStyles.pRegular16.copyWith(
+                    color: AppColor.grey200,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
