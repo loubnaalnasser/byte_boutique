@@ -2,35 +2,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'core/routes/app_routes.dart';
-import 'features/favorites/data/favorites_store.dart';
+import 'core/services/storage_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // تحميل المفضلة من SharedPreferences قبل تشغيل التطبيق
-  await FavoritesStore.load();
-
+  await StorageService.init();
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
+  String get _start {
+    if (!StorageService.seenOnboarding) return '/onboarding';
+    return StorageService.token == null ? '/sign-in' : '/home';
+  }
+
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(375, 812), // مقاس الفيغما بالضبط
+      designSize: const Size(375, 812),
       minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Byte Boutique',
-          theme: ThemeData(useMaterial3: true),
-          initialRoute: '/home', // نبلّش مباشرة من الرئيسية للتجربة
-          onGenerateRoute: appRoute, // نستخدم روابط الفريق (app_routes.dart)
-        );
-      },
+      fontSizeResolver: (size, screen) =>
+          screen.radius(1).clamp(0.9, 2.0) * size,
+      builder: (context, child) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: 0.9,
+          maxScaleFactor: 1.15,
+          child: child!,
+        ),
+        initialRoute: _start,
+        onGenerateInitialRoutes: (name) => [
+          appRoute(RouteSettings(name: name)),
+        ],
+        onGenerateRoute: appRoute,
+      ),
     );
   }
 }
