@@ -1,84 +1,85 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../../core/utils/app_color.dart';
-import '../../../../../core/utils/text_styles.dart';
+
+import '../../../../core/utils/app_color.dart';
+import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/app_button.dart';
-import '../../../../core/widget/custom_text_field.dart';
-import '../../../../core/widget/password_field.dart';
 
-
-class ProfileForm extends StatefulWidget {
+class ProfileForm extends StatelessWidget {
   const ProfileForm({super.key, required this.name, required this.email});
 
   final String name;
   final String email;
 
-  @override
-  State<ProfileForm> createState() => _ProfileFormState();
-}
-
-class _ProfileFormState extends State<ProfileForm> {
-  late final _name = TextEditingController(text: widget.name);
-  late final _email = TextEditingController(text: widget.email);
-  final _password = TextEditingController();
-
-  @override
-  void didUpdateWidget(ProfileForm oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.name != widget.name) _name.text = widget.name;
-    if (oldWidget.email != widget.email) _email.text = widget.email;
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  void _unavailable() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-          const SnackBar(content: Text('This option is not available yet.')));
+  Widget _field(String label, String value, {bool isPassword = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyles.rMedium16.copyWith(color: AppColor.grey600),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          key: ValueKey(value),
+          initialValue: value,
+          readOnly: true,
+          obscureText: isPassword,
+          style: TextStyles.pRegular16.copyWith(
+            fontSize: 14,
+            color: AppColor.grey900,
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: const Color(0xFFF7F7F9),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final label = TextStyles.rMedium16.copyWith(
-      color: AppColor.grey600,
-      height: 1.25,
-      letterSpacing: 0,
-    );
+    void unavailable() {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This option is not available yet.')),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CustomTextField(
-          controller: _name,
-          label: 'Your Name',
-          labelStyle: label,
-          readOnly: true,
+        _field('Your Name', name),
+        const SizedBox(height: 14),
+        _field('Email Address', email),
+        const SizedBox(height: 30),
+        _field('Password', '12345678', isPassword: true),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: unavailable,
+            child: Text(
+              'Recovery Password',
+              style: TextStyles.pRegular16.copyWith(
+                fontSize: 12,
+                color: AppColor.grey600,
+              ),
+            ),
+          ),
         ),
-        SizedBox(height: 12.h),
-        CustomTextField(
-          controller: _email,
-          label: 'Email Address',
-          labelStyle: label,
-          readOnly: true,
-        ),
-        SizedBox(height: 30.h),
-        PasswordField(
-          controller: _password,
-          labelStyle: label,
-          readOnly: true,
-          onRecovery: _unavailable,
-        ),
-        SizedBox(height: 6.h),
+        const SizedBox(height: 16),
         AppButton(
-            text: 'Save Now',
-            textStyle: TextStyles.rMedium14,
-            onPressed: _unavailable),
+          text: 'Save Now',
+          textStyle: TextStyles.rMedium14,
+          onPressed: unavailable,
+        ),
       ],
     );
   }

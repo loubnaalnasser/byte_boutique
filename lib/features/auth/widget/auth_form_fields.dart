@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../core/utils/app_color.dart';
+import '../../../core/utils/text_styles.dart';
 import '../../../core/widget/app_button.dart';
-import '../../../core/widget/custom_text_field.dart';
-import '../../../core/widget/password_field.dart';
 import 'google_auth_button.dart';
 
-class AuthFormFields extends StatelessWidget {
+class AuthFormFields extends StatefulWidget {
   const AuthFormFields({
     super.key,
     this.nameController,
@@ -26,72 +25,134 @@ class AuthFormFields extends StatelessWidget {
   final VoidCallback? onGoogle;
   final VoidCallback? onRecovery;
 
-  String? _required(String? value) =>
-      value == null || value.trim().isEmpty ? 'This field is required' : null;
+  @override
+  State<AuthFormFields> createState() => _AuthFormFieldsState();
+}
 
-  String? _email(String? value) {
-    final error = _required(value);
-    if (error != null) return error;
-    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(value!.trim())
+class _AuthFormFieldsState extends State<AuthFormFields> {
+  bool _hidden = true;
+
+  String? _required(String? v) =>
+      v == null || v.trim().isEmpty ? 'This field is required' : null;
+
+  String? _email(String? v) {
+    if (_required(v) != null) return _required(v);
+    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v!.trim())
         ? null
         : 'Enter a valid email address';
   }
 
+  void _unavailable() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('This option is not available yet.')),
+    );
+  }
+
+  Widget _field(
+    String label,
+    String hint,
+    TextEditingController controller,
+    FormFieldValidator<String> validator, {
+    bool isPassword = false,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyles.rMedium16.copyWith(color: AppColor.grey900),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          controller: controller,
+          validator: validator,
+          obscureText: isPassword && _hidden,
+          onFieldSubmitted: isPassword ? (_) => widget.onSubmit() : null,
+          style: TextStyles.pRegular16.copyWith(fontSize: 14),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: TextStyles.pRegular16.copyWith(
+              fontSize: 14,
+              color: const Color(0xFFA0A0A0),
+            ),
+            filled: true,
+            fillColor: const Color(0xFFF7F7F9),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide.none,
+            ),
+            suffixIcon: isPassword
+                ? IconButton(
+                    icon: Icon(
+                      _hidden
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 20,
+                      color: AppColor.grey600,
+                    ),
+                    onPressed: () => setState(() => _hidden = !_hidden),
+                  )
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final registering = nameController != null;
+    final registering = widget.nameController != null;
     final action = registering ? 'Sign Up' : 'Sign In';
-
-    void unavailable() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('This option is not available yet.')),
-        );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (registering) ...[
-          CustomTextField(
-            controller: nameController,
-            label: 'Your Name',
-            hintText: 'xxxxxxxx',
-            keyboardType: TextInputType.name,
-            validator: _required,
-            autofillHints: const [AutofillHints.name],
-          ),
-          SizedBox(height: 12.h),
+          _field('Your Name', 'xxxxxxxx', widget.nameController!, _required),
+          const SizedBox(height: 12),
         ],
-        CustomTextField(
-          controller: identifierController,
-          label: 'Email Address',
-          hintText: 'xyz@gmail.com',
-          keyboardType: registering
-              ? TextInputType.emailAddress
-              : TextInputType.text,
-          validator: registering ? _email : _required,
-          autofillHints: [
-            registering ? AutofillHints.email : AutofillHints.username,
-          ],
+        _field(
+          'Email Address',
+          'xyz@gmail.com',
+          widget.identifierController,
+          registering ? _email : _required,
         ),
-        SizedBox(height: 29.h),
-        PasswordField(
-          controller: passwordController,
-          validator: _required,
-          autofillHint: registering
-              ? AutofillHints.newPassword
-              : AutofillHints.password,
-          onSubmitted: (_) => onSubmit(),
-          onRecovery: registering ? null : onRecovery ?? unavailable,
+        const SizedBox(height: 30),
+        _field(
+          'Password',
+          '••••••••',
+          widget.passwordController,
+          _required,
+          isPassword: true,
         ),
-        SizedBox(height: registering ? 40.h : 5.h),
-        AppButton(text: action, onPressed: onSubmit, isLoading: isLoading),
-        SizedBox(height: 24.h),
+        if (!registering)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: widget.onRecovery ?? _unavailable,
+              child: Text(
+                'Recovery Password',
+                style: TextStyles.pRegular16.copyWith(
+                  fontSize: 12,
+                  color: AppColor.grey600,
+                ),
+              ),
+            ),
+          ),
+        SizedBox(height: registering ? 40 : 8),
+        AppButton(
+          text: action,
+          onPressed: widget.onSubmit,
+          isLoading: widget.isLoading,
+        ),
+        const SizedBox(height: 24),
         GoogleAuthButton(
           text: '$action With Google',
-          onPressed: onGoogle ?? unavailable,
+          onPressed: widget.onGoogle ?? _unavailable,
         ),
       ],
     );

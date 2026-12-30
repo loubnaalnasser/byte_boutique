@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/widget/custom_back_button.dart';
 import 'auth_header.dart';
@@ -24,61 +23,49 @@ class AuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final safeArea = MediaQuery.viewPaddingOf(context);
     return PopScope(
       canPop: !isLoading,
       child: Scaffold(
+        backgroundColor: Colors.white,
         body: SafeArea(
-          child: AbsorbPointer(
-            absorbing: isLoading,
-            child: Form(
-              key: formKey,
-              child: AutofillGroup(
-                child: CustomScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.fromLTRB(
-                        20.w,
-                        (66.h - safeArea.top).clamp(0.0, 66.h).toDouble(),
-                        20.w,
-                        0,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: CustomBackButton(onPressed: onBack),
-                            ),
-                            SizedBox(height: 8.h),
-                            AuthHeader(title: title),
-                            SizedBox(height: 29.h),
-                            ...children,
-                          ],
-                        ),
-                      ),
-                    ),
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            20.w,
-                            24.h,
-                            20.w,
-                            (47.h - safeArea.bottom)
-                                .clamp(12.0, 46.h + 12)
-                                .toDouble(),
+          child: Center(
+            child: SizedBox(
+              width: 430,
+              child: AbsorbPointer(
+                absorbing: isLoading,
+                child: Form(
+                  key: formKey,
+                  child: AutofillGroup(
+                    child: CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                          sliver: SliverList.list(
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CustomBackButton(onPressed: onBack),
+                              ),
+                              const SizedBox(height: 8),
+                              AuthHeader(title: title),
+                              const SizedBox(height: 29),
+                              ...children,
+                            ],
                           ),
-                          child: footer,
                         ),
-                      ),
+                        SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: footer,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
