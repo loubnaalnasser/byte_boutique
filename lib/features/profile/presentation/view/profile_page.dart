@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../../core/services/profile_service.dart';
 import '../../../../core/widget/app_button.dart';
 import '../../../../core/widget/custom_back_button.dart';
@@ -21,13 +21,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late final _service = widget.profileService ?? ProfileService();
-  late Future<ProfileModel?> _profile;
-
-  @override
-  void initState() {
-    super.initState();
-    _profile = _service.getProfile();
-  }
+  late Future<ProfileModel?> _profile = _service.getProfile();
 
   void _retry() => setState(() {
         _profile = _service.getProfile();
@@ -35,63 +29,60 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Column(
-            children: [
-              SizedBox(height: (48.h - top).clamp(0.0, 48.h).toDouble()),
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox.square(
-                      dimension: 44.r,
-                      child: CustomBackButton(onPressed: widget.onBack),
-                    ),
-                  ),
-                  Text('Profile',
-                      style: Theme.of(context).textTheme.titleLarge),
-                ],
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.only(top: 40.h, bottom: 24.h),
+        child: Center(
+          child: SizedBox(
+            width: 430,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Stack(
+                  alignment: Alignment.center,
                   children: [
-                    const Center(child: UserAvatar(size: 80, showBadge: true)),
-                    SizedBox(height: 24.h),
-                    FutureBuilder<ProfileModel?>(
-                      future: _profile,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState != ConnectionState.done) {
-                          return const Center(
-                              child: CircularProgressIndicator());
-                        }
-                        final profile = snapshot.data;
-                        if (profile == null) {
-                          return Column(
-                            children: [
-                              const Text('Unable to load your profile.'),
-                              SizedBox(height: 16.h),
-                              AppButton(text: 'Try Again', onPressed: _retry),
-                            ],
-                          );
-                        }
-                        return ProfileForm(
-                          name: profile.fullName.isEmpty
-                              ? profile.username
-                              : profile.fullName,
-                          email: profile.email,
-                        );
-                      },
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: SizedBox.square(
+                        dimension: 44,
+                        child: CustomBackButton(onPressed: widget.onBack),
+                      ),
+                    ),
+                    Text(
+                      'Profile',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 40),
+                const Center(child: UserAvatar(size: 80, showBadge: true)),
+                const SizedBox(height: 24),
+                FutureBuilder<ProfileModel?>(
+                  future: _profile,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    final profile = snapshot.data;
+                    if (profile == null) {
+                      return Column(
+                        children: [
+                          const Text('Unable to load your profile.'),
+                          const SizedBox(height: 16),
+                          AppButton(text: 'Try Again', onPressed: _retry),
+                        ],
+                      );
+                    }
+                    return ProfileForm(
+                      name: profile.fullName.isEmpty
+                          ? profile.username
+                          : profile.fullName,
+                      email: profile.email,
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
