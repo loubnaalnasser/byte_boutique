@@ -6,7 +6,6 @@ import '../../../../core/services/get_all_products_service.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/custom_bottom_navigation_bar.dart';
-
 import '../../../favorites/data/favorites_store.dart';
 import '../../../my_cart/data/cart_store.dart';
 import '../../../notifications/presentation/view/notifications_page.dart';

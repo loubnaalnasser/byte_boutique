@@ -27,7 +27,8 @@ class SideMenuView extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(20.w, 34.h, 20.w, 20.h),
           children: [
-            UserAvatar(),
+            Align(alignment: Alignment.centerLeft, child: UserAvatar()),
+
             SizedBox(height: 14.h),
             Padding(
               padding: EdgeInsets.only(left: 15.w),

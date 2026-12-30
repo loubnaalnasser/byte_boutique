@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../core/widget/app_button.dart';
 import '../../../core/widget/custom_text_field.dart';
 import '../../../core/widget/password_field.dart';
@@ -45,7 +46,8 @@ class AuthFormFields extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-            const SnackBar(content: Text('This option is not available yet.')));
+          const SnackBar(content: Text('This option is not available yet.')),
+        );
     }
 
     return Column(
@@ -66,19 +68,21 @@ class AuthFormFields extends StatelessWidget {
           controller: identifierController,
           label: 'Email Address',
           hintText: 'xyz@gmail.com',
-          keyboardType:
-              registering ? TextInputType.emailAddress : TextInputType.text,
+          keyboardType: registering
+              ? TextInputType.emailAddress
+              : TextInputType.text,
           validator: registering ? _email : _required,
           autofillHints: [
-            registering ? AutofillHints.email : AutofillHints.username
+            registering ? AutofillHints.email : AutofillHints.username,
           ],
         ),
         SizedBox(height: 29.h),
         PasswordField(
           controller: passwordController,
           validator: _required,
-          autofillHint:
-              registering ? AutofillHints.newPassword : AutofillHints.password,
+          autofillHint: registering
+              ? AutofillHints.newPassword
+              : AutofillHints.password,
           onSubmitted: (_) => onSubmit(),
           onRecovery: registering ? null : onRecovery ?? unavailable,
         ),
@@ -86,7 +90,9 @@ class AuthFormFields extends StatelessWidget {
         AppButton(text: action, onPressed: onSubmit, isLoading: isLoading),
         SizedBox(height: 24.h),
         GoogleAuthButton(
-            text: '$action With Google', onPressed: onGoogle ?? unavailable),
+          text: '$action With Google',
+          onPressed: onGoogle ?? unavailable,
+        ),
       ],
     );
   }

@@ -54,18 +54,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             top: 568.h,
             left: 0,
             right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                onboardingPages.length,
-                (i) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  margin: EdgeInsets.symmetric(horizontal: 5.r),
-                  width: (i == index ? 42 : 28).r,
-                  height: 5.r,
-                  decoration: BoxDecoration(
-                    color: i == index ? AppColor.white : AppColor.primary,
-                    borderRadius: BorderRadius.circular(3.r),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: List.generate(
+                  onboardingPages.length,
+                  (i) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    margin: EdgeInsets.symmetric(horizontal: 5.r),
+                    width: (i == index ? 42 : 28).r,
+                    height: 5.r,
+                    decoration: BoxDecoration(
+                      color: i == index ? AppColor.white : AppColor.primary,
+                      borderRadius: BorderRadius.circular(3.r),
+                    ),
                   ),
                 ),
               ),
