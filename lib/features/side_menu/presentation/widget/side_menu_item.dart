@@ -25,8 +25,9 @@ class SideMenuItem extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(width: 7.w),
-            Image.asset('assets/images/png/ic_$icon.png', width: 26.r),
-            SizedBox(width: 26.w),
+            Image.asset('assets/icons/ic_$icon.png', width: 26.r),
+
+            SizedBox(width: 22),
             Expanded(
               child: Text(
                 title,
