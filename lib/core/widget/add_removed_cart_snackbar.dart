@@ -39,4 +39,22 @@ class SnackbarAboutCart {
       ),
     );
   }
+
+  static void showCheckoutSnackBar(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Checkout completed successfully',
+          style: TextStyles.pMedium14.copyWith(color: AppColor.white),
+        ),
+        backgroundColor: AppColor.blueGrey900,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        margin: EdgeInsets.all(16.r),
+      ),
+    );
+  }
 }

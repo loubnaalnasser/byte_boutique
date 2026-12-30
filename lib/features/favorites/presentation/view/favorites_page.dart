@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/utils/app_color.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/widget/screen_header.dart';
+import '../../../../core/widget/custom_bottom_navigation_bar.dart';
 import '../../../../core/services/get_all_products_service.dart';
 import '../../../product_details/presentation/widget/load_error.dart';
 import '../../../products/data/model/product_model2.dart';
@@ -61,7 +62,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
           ],
         ),
       ),
-      // bottomNavigationBar: ...
+      bottomNavigationBar: AppBottomNavBar(
+        currentIndex: 1,
+        onTap: (index) {
+          if (index == 0) {
+            Navigator.popUntil(
+              context,
+              (route) => route.settings.name == '/home' || route.isFirst,
+            );
+          }
+          if (index == 2) Navigator.pushNamed(context, '/notifications');
+          if (index == 3) Navigator.pushNamed(context, '/profile');
+        },
+        onCartTap: () => Navigator.pushNamed(context, '/cart'),
+      ),
     );
   }
 

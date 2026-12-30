@@ -99,7 +99,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
               if (product.category.isNotEmpty) ...[
                 SizedBox(height: 8.h),
                 _padded(Text(
-                  product.category,
+                  _capitalizeWords(product.category),
                   style: TextStyles.rMedium16
                       .copyWith(color: AppColor.grey600),
                 )),
@@ -139,7 +139,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 16.h),
+          padding: EdgeInsets.fromLTRB(48.w, 8.h, 27.w, 20.h),
           child: Row(
             children: [
               CircleAvatar(
@@ -159,7 +159,7 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
                   },
                 ),
               ),
-              SizedBox(width: 30.w),
+              SizedBox(width: 40.w),
               Expanded(
                 child: AppButton(
                   text: 'Add To Cart',
@@ -176,6 +176,12 @@ class _ProductDetailsPageState extends State<ProductDetailsPage> {
       ],
     );
   }
+
+  // men's clothing -> Men's Clothing
+  String _capitalizeWords(String text) => text
+      .split(' ')
+      .map((w) => w.isEmpty ? w : w[0].toUpperCase() + w.substring(1))
+      .join(' ');
 
   Widget _padded(Widget child) => Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),

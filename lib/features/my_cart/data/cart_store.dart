@@ -25,6 +25,10 @@ class CartStore {
     ];
   }
 
+  static void clear() {
+    items.value = [];
+  }
+
   static void remove(int id) {
     items.value = items.value.where((e) => e.product.id != id).toList();
   }

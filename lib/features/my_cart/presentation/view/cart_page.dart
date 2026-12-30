@@ -22,6 +22,11 @@ class _CartPageState extends State<CartPage> {
     SnackbarAboutCart.showRemovedFromCartSnackBar(context);
   }
 
+  void checkout() {
+    CartStore.clear();
+    SnackbarAboutCart.showCheckoutSnackBar(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -61,7 +66,7 @@ class _CartPageState extends State<CartPage> {
                 CartSummary(
                   subtotal: subtotal,
                   delivery: items.isEmpty ? 0 : 60.20,
-                  onCheckout: items.isEmpty ? null : () {},
+                  onCheckout: items.isEmpty ? null : checkout,
                 ),
               ],
             );
